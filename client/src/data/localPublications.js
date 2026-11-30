@@ -129,12 +129,20 @@ const districtToDivision = Object.fromEntries(
   ),
 )
 
-const local = (id, name, district, website, description, language = 'Bangla') => ({
+const local = (
+  id,
+  name,
+  district,
+  website,
+  description,
+  language = 'Bangla',
+  category = 'local',
+) => ({
   id: `local-${id}`,
   name,
   logo: localLogos[id] ?? null,
   website,
-  category: 'local',
+  category,
   language,
   description,
   featured: false,
@@ -502,7 +510,9 @@ export const localPublications = [
     'Gramer Kagoj',
     'Khulna',
     'https://www.gramerkagoj.com/',
-    'A Khulna-based Bangla daily with local and regional reporting.',
+    'A Khulna-based Bangla news agency with local and regional reporting.',
+    'Bangla',
+    'agencies',
   ),
   local(
     'khulna-news',

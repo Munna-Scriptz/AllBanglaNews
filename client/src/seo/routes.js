@@ -59,7 +59,7 @@ const categorySeo = {
     intro:
       'This list covers Bangladeshi business and financial news sources, from market portals and policy coverage to national economic reporting. Each link opens the publisher’s own website, where the latest articles and archives are maintained by the source.',
     description: (count) =>
-      `Browse ${count} Bangladeshi business and financial news sources, including Arthosuchak, Share Biz, Business Post, Amader Orthoneeti and market portals.`,
+      `Browse ${count} Bangladeshi business and financial news sources, including Share Biz, Business24BD, Amader Orthoneeti and Banking News BD.`,
   },
   magazines: {
     title: 'Bangladeshi Magazines (ম্যাগাজিন) — Periodicals List',
@@ -70,12 +70,12 @@ const categorySeo = {
       `Browse ${count} Bangladeshi magazines and periodicals, including Computer Jagat, Kali O Kalam, Weekly Bangalee, Scientific Bangladesh and specialist publications.`,
   },
   agencies: {
-    title: 'News Agencies (সংবাদ সংস্থা) — Bangladesh & World',
+    title: 'News Agencies in Bangladesh & Worldwide (সংবাদ সংস্থা)',
     heading: 'News Agencies in Bangladesh and Worldwide',
     intro:
-      'This list brings together Bangladeshi news agencies and international wire services that supply reporting to newspapers, broadcasters and websites. Each entry opens the agency’s official site, where public reporting and subscriber services are described by the organisation itself.',
+      'Find a news agency in Bangladesh or compare international wire services that supply reporting to newspapers, broadcasters and websites. Each entry opens the organisation’s own site, where public reporting and subscriber services are described by the source.',
     description: (count) =>
-      `Find ${count} Bangladeshi and international news agencies, including BSS, UNB, Reuters, Associated Press, AFP and other wire services in one directory.`,
+      `Browse ${count} news agencies in Bangladesh and worldwide, including BSS, UNB, Reuters, AP, AFP and other wire services, with official links.`,
   },
   epaper: {
     title: 'Bangladeshi E-Paper (ই-পেপার) — Today’s Editions',

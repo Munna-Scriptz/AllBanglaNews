@@ -344,19 +344,30 @@ export const categoryContent = {
     ],
   },
   agencies: {
-    heading: 'About news agencies and wire services',
+    heading: 'About news agencies in Bangladesh and worldwide',
     banglaParagraph:
       'বাংলাদেশ ও বিশ্বের সংবাদ সংস্থা, ওয়্যার সার্ভিস ও সিন্ডিকেটেড সংবাদ সরবরাহকারীর তালিকা এখানে দেওয়া হয়েছে। সংস্থাগুলো তাদের নিজস্ব নিউজরুম ও গ্রাহকদের মাধ্যমে সংবাদ পরিবেশন করে।',
     paragraphs: [
-      'News agencies supply reporting, photographs and data to newspapers, broadcasters and digital publishers. This list includes Bangladeshi agencies such as BSS and UNB alongside international wire services whose reporting appears in media around the world.',
-      'Agency websites may be written for subscribers, editors or the general public, and some stories are not freely available. Each link opens the organisation’s official site. The directory does not republish wire copy and does not claim that every agency covers Bangladesh in the same depth.',
+      'A news agency, or wire service, distributes reporting that newspapers, broadcasters and websites then edit and publish. This list includes Bangladeshi agencies such as BSS, UNB and BNA alongside international services including Reuters, AP and AFP.',
+      'Agency websites may be written for subscribers, editors or the general public, and some stories are not freely available. Each link opens the organisation’s own site. The directory does not republish wire copy and does not claim that every agency covers Bangladesh in the same depth.',
+      'Use this page to find the original source of a wire report, then compare it with the newspapers and online news portals that publish agency copy. Listings are editorial and are not ranked by reach, accuracy or influence.',
     ],
     highlights: [
-      'Bangladeshi national news agencies',
-      'International wire services and syndication',
+      'Bangladesh-based agencies and global wire services',
       'Official agency websites and public reporting',
+      'A finding aid, not a ranking of news outlets',
     ],
     related: [
+      {
+        label: 'Browse Bangla newspapers',
+        to: '/bangla-newspapers',
+        description: 'Daily papers and their newsroom websites.',
+      },
+      {
+        label: 'Bangladesh daily newspaper list',
+        to: '/daily-newspapers',
+        description: 'Bangla and English dailies that publish every day.',
+      },
       {
         label: 'Browse online news portals',
         to: '/online-news',
@@ -366,11 +377,6 @@ export const categoryContent = {
         label: 'See international publications',
         to: '/international',
         description: 'Global newspapers and broadcasters.',
-      },
-      {
-        label: 'Browse Bangla newspapers',
-        to: '/bangla-newspapers',
-        description: 'Daily papers and their newsroom websites.',
       },
     ],
   },

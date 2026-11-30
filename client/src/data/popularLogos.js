@@ -26,7 +26,7 @@ export const popularLogos = {
   'exp-corporatenews-com-bd': '/logos/popular/exp-corporatenews-com-bd.gif',
   'exp-corporatesangbad-com': '/logos/popular/exp-corporatesangbad-com.ico',
   'exp-dailystockbd-com': '/logos/popular/exp-dailystockbd-com.png',
-  'exp-dainikshiksha-com': '/logos/popular/exp-dainikshiksha-com.webp',
+  'exp-dainikshiksha-com': '/logos/popular/exp-dainikshiksha-com.png',
   'exp-deshprotikhon-com': '/logos/popular/exp-deshprotikhon-com.png',
   'exp-ena-news-com': '/logos/popular/exp-ena-news-com.png',
   'exp-hawker-com-bd': '/logos/popular/exp-hawker-com-bd.png',
