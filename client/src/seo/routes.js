@@ -16,6 +16,7 @@ import {
   DAILY_NEWSPAPERS_PATH,
   dailyNewspapers,
 } from '../data/dailyNewspapers.js'
+import { worldwidePublications } from '../data/banglaNewspapersWorldwide.js'
 import {
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_ALT,
@@ -235,6 +236,26 @@ export const staticPageRoutes = [
     itemList: dailyNewspapers.map((entry) => ({
       name: entry.publication.name,
       url: entry.publication.website,
+    })),
+  },
+  {
+    id: 'bangla-newspapers-worldwide',
+    path: '/bangla-newspapers-worldwide',
+    label: 'Bangla Newspapers Around the World',
+    categoryId: null,
+    pageType: 'CollectionPage',
+    title:
+      'Bangla Newspapers Around the World – Global Bengali Newspaper Directory',
+    description:
+      'Discover Bengali newspapers around the world. Browse Bangla newspapers and online publications from India, USA, UK, Canada, UAE and other countries.',
+    robots: INDEX_ROBOTS,
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: 'Bangla newspapers around the world directory',
+    itemListName: 'Bangla newspapers around the world',
+    itemListOrder: 'https://schema.org/ItemListUnordered',
+    itemList: worldwidePublications.map((entry) => ({
+      name: entry.name,
+      url: entry.website,
     })),
   },
   {

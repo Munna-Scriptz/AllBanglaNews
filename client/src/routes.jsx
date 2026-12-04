@@ -11,6 +11,7 @@ import Contact from './pages/Contact'
 import Privacy from './pages/Privacy'
 import TopNewspapers from './pages/TopNewspapers'
 import DailyNewspapers from './pages/DailyNewspapers'
+import BanglaNewspapersWorldwide from './pages/BanglaNewspapersWorldwide'
 import NotFound from './pages/NotFound'
 
 const staticPageComponents = {
@@ -19,6 +20,7 @@ const staticPageComponents = {
   privacy: <Privacy />,
   'daily-newspapers': <DailyNewspapers />,
   'top-newspapers': <TopNewspapers />,
+  'bangla-newspapers-worldwide': <BanglaNewspapersWorldwide />,
 }
 
 const categoryRoutes = categories

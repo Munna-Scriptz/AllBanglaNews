@@ -14,6 +14,7 @@ import Brand from '../ui/Brand'
 const exploreLinks = [
   { label: 'Home', to: '/' },
   { label: 'Bangla newspapers', to: '/bangla-newspapers' },
+  { label: 'Bangla newspapers worldwide', to: '/bangla-newspapers-worldwide' },
   { label: 'Local newspapers', to: '/local-newspapers' },
   { label: 'Radio stations', to: '/radio' },
   { label: 'Complete directory', to: '/#directory' },
@@ -57,7 +58,7 @@ export default function Footer() {
             <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
               Explore
             </h2>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-4 space-y-1">
               {exploreLinks.map((link) => (
                 <li key={link.label}>
                   <Link
