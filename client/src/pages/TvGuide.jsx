@@ -98,6 +98,12 @@ function ProgrammeMeta({ programme, channel }) {
           </a>
         </>
       )}
+      {programme.verificationStatus === 'verified' && programme.verifiedAt && (
+        <>
+          <span aria-hidden="true">/</span>
+          <span>Verified {formatVerifiedDate(programme.verifiedAt)}</span>
+        </>
+      )}
     </div>
   )
 }
@@ -300,6 +306,8 @@ export default function TvGuide() {
     [selectedDateValue],
   )
 
+  const isTodaySelected = selectedDateValue === today
+
   const scheduleCountByChannel = useMemo(() => {
     const counts = new Map()
     programmesForDate.forEach((programme) => {
@@ -335,32 +343,41 @@ export default function TvGuide() {
     })
   }, [programmesForDate, selectedChannelId, category, query, channelById])
 
-  const nowPlaying = useMemo(
-    () =>
-      programmesForDate.filter((programme) => {
-        if (selectedChannelId !== 'all' && programme.channelId !== selectedChannelId) {
-          return false
-        }
-        if (category !== DEFAULT_CATEGORY && programme.category !== category) {
-          return false
-        }
-        const q = normalize(query)
-        if (q) {
-          const channel = channelById.get(programme.channelId)
-          const haystack = [
-            programme.title,
-            programme.description,
-            programme.category,
-            channel?.name,
-          ]
-            .map(normalize)
-            .join(' ')
-          if (!haystack.includes(q)) return false
-        }
-        return getProgrammeStatus(programme, now).state === 'live'
-      }),
-    [programmesForDate, selectedChannelId, category, query, channelById, now],
-  )
+  const nowPlaying = useMemo(() => {
+    // "On air now" is only meaningful for the current Bangladesh day.
+    if (!isTodaySelected) return []
+
+    return programmesForDate.filter((programme) => {
+      if (selectedChannelId !== 'all' && programme.channelId !== selectedChannelId) {
+        return false
+      }
+      if (category !== DEFAULT_CATEGORY && programme.category !== category) {
+        return false
+      }
+      const q = normalize(query)
+      if (q) {
+        const channel = channelById.get(programme.channelId)
+        const haystack = [
+          programme.title,
+          programme.description,
+          programme.category,
+          channel?.name,
+        ]
+          .map(normalize)
+          .join(' ')
+        if (!haystack.includes(q)) return false
+      }
+      return getProgrammeStatus(programme, now).state === 'live'
+    })
+  }, [
+    isTodaySelected,
+    programmesForDate,
+    selectedChannelId,
+    category,
+    query,
+    channelById,
+    now,
+  ])
 
   const upcoming = useMemo(
     () =>
@@ -370,20 +387,8 @@ export default function TvGuide() {
     [filteredProgrammes, now],
   )
 
-  const eveningProgrammes = useMemo(
-    () =>
-      filteredProgrammes.filter((programme) => {
-        const hour = Number(
-          new Intl.DateTimeFormat('en-GB', {
-            timeZone: TV_GUIDE_TIME_ZONE,
-            hour: '2-digit',
-            hour12: false,
-          }).format(new Date(programme.startTime)),
-        )
-        return hour >= 18
-      }),
-    [filteredProgrammes],
-  )
+  // Show every verified slot for the selected date. Unlisted gaps stay empty.
+  const listedProgrammes = filteredProgrammes
 
   const selectedChannel =
     selectedChannelId === 'all' ? null : channelById.get(selectedChannelId) ?? null
@@ -405,8 +410,11 @@ export default function TvGuide() {
   }, [channels, query])
 
   const visibleChannels = matchingChannels.slice(0, 18)
-  const isTodaySelected = selectedDateValue === today
   const hasSchedules = hasTvScheduleData && programmesForDate.length > 0
+  const hasActiveFilters =
+    Boolean(query.trim()) ||
+    selectedChannelId !== 'all' ||
+    category !== DEFAULT_CATEGORY
   const noResults = hasSchedules && filteredProgrammes.length === 0
 
   return (
@@ -669,11 +677,21 @@ export default function TvGuide() {
           ) : (
             <div className="mt-5">
               <EmptySchedule
-                title={hasSchedules ? 'Nothing matches the current filters' : 'Live schedule data is not available yet'}
+                title={
+                  !isTodaySelected
+                    ? 'On air listings are shown for today'
+                    : hasSchedules
+                      ? 'Nothing matches the current filters'
+                      : 'Live schedule data is not available yet'
+                }
                 description={
-                  hasSchedules
-                    ? 'No programme in the selected schedule is airing right now. Clear the filters or choose another date to see the full guide.'
-                    : "We only show an on-air programme when a verified broadcaster schedule confirms it. Until schedule data is connected, use the channel list below to reach each channel's official website."
+                  !isTodaySelected
+                    ? "Select Today in the date bar to see what is currently airing in Bangladesh. Other dates show their own verified programme slots, not a live list."
+                    : hasSchedules
+                      ? hasActiveFilters
+                        ? 'No verified programme in the current filters is airing at this moment. Clear a filter or choose another date to see the full guide.'
+                        : 'No verified programme is airing at this moment. Only the published slots appear in this guide; gaps are left empty rather than filled with guesses.'
+                      : "We only show an on-air programme when a verified broadcaster schedule confirms it. Until schedule data is connected, use the channel list below to reach each channel's official website."
                 }
               />
             </div>
@@ -690,8 +708,8 @@ export default function TvGuide() {
               </h2>
               <p className="mt-1.5 max-w-2xl text-[12px] leading-5 text-muted">
                 {isTodaySelected
-                  ? 'The evening schedule from 6:00 PM, grouped by start time and channel.'
-                  : `Programmes listed for ${formatTvGuideDate(selectedDateValue)}, grouped by start time and channel.`}
+                  ? 'Verified programme slots for today, listed in start-time order. Unlisted gaps are not filled in.'
+                  : `Verified programme slots for ${formatTvGuideDate(selectedDateValue)}, listed in start-time order.`}
               </p>
             </div>
             <p className="text-[11px] font-medium text-muted">
@@ -737,13 +755,6 @@ export default function TvGuide() {
                 Clear filters
               </button>
             </div>
-          ) : eveningProgrammes.length === 0 ? (
-            <div className="mt-5">
-              <EmptySchedule
-                title="No evening programmes for this date"
-                description="Verified programmes exist for this date, but none start at or after 6:00 PM. Switch to another date or clear the filters to see the full day."
-              />
-            </div>
           ) : (
             <div className="mt-5 overflow-hidden rounded-[10px] border border-line bg-surface">
               <div className="hidden grid-cols-[132px_minmax(0,1fr)] gap-4 border-b border-line bg-paper px-4 py-2.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-muted sm:grid">
@@ -751,7 +762,7 @@ export default function TvGuide() {
                 <span>Channel and programme</span>
               </div>
               <ol className="divide-y divide-line">
-                {eveningProgrammes.map((programme) => (
+                {listedProgrammes.map((programme) => (
                   <li key={programme.id} className="p-2 sm:p-2.5">
                     <ScheduleRow
                       programme={programme}

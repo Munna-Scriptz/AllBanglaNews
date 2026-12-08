@@ -8,24 +8,30 @@
  *
  * Expected programme shape:
  * {
- *   id: 'somoy-tv-2026-12-08-1900-news',
- *   channelId: 'somoy-tv',            // matches publications.js id
+ *   id: 'btv-2026-12-08-2000-news',
+ *   channelId: 'btv',                  // matches publications.js id
  *   title: 'Programme title',
  *   description: 'Optional programme description.',
- *   category: 'News',                 // News, Entertainment, Sports, Movies, etc.
- *   startTime: '2026-12-08T19:00:00+06:00', // ISO-8601 with Asia/Dhaka offset
- *   endTime: '2026-12-08T20:00:00+06:00',
- *   date: '2026-12-08',               // YYYY-MM-DD in Asia/Dhaka
+ *   category: 'News',
+ *   startTime: '2026-12-08T20:00:00+06:00', // ISO-8601 with Asia/Dhaka offset
+ *   endTime: '2026-12-08T20:50:00+06:00',
+ *   date: '2026-12-08',                 // YYYY-MM-DD in Asia/Dhaka
  *   sourceUrl: 'https://example.com/schedule',
- *   lastVerifiedAt: '2026-12-08T10:00:00+06:00',
+ *   sourceType: 'official',
+ *   verificationStatus: 'verified',
+ *   verifiedAt: '2026-12-08',
+ *   lastVerifiedAt: '2026-12-08',      // kept for older schema consumers
  * }
+ *
+ * Unlisted gaps are deliberately left empty. Never invent a programme to
+ * bridge two verified slots.
  */
 
 export const TV_GUIDE_TIME_ZONE = 'Asia/Dhaka'
 export const TV_GUIDE_LOCALE = 'en-BD'
 
 // Set when a real schedule source is connected and reviewed.
-export const TV_GUIDE_LAST_VERIFIED = null
+export const TV_GUIDE_LAST_VERIFIED = '2026-12-08'
 
 // Date the guide page itself was last reviewed (not a schedule date).
 export const TV_GUIDE_LAST_REVIEWED = '2026-12-08'
@@ -49,7 +55,7 @@ export const tvGuideFaqs = [
   {
     question: 'How does the guide decide which programme is on air now?',
     answer:
-      "On-air status is calculated from each programme's ISO-8601 start and end time in the Asia/Dhaka timezone. A programme is marked On air only when the current Bangladesh time falls inside a verified schedule slot.",
+      "On-air status is calculated from each programme's ISO-8601 start and end time in the Asia/Dhaka timezone. The On air list is shown only for today's selected date, and a programme is marked On air only when the current Bangladesh time falls inside its verified slot.",
   },
   {
     question: 'Which Bangladeshi channels are included in the TV guide?',
@@ -63,9 +69,209 @@ export const tvGuideFaqs = [
   },
 ]
 
-export const tvScheduleSources = []
+const BTV_SOURCE_URL = 'https://migrate.btvlive.gov.bd/channel/BTV'
 
-export const tvProgrammes = []
+export const tvScheduleSources = [
+  {
+    channelId: 'btv',
+    name: 'BTV programme guide',
+    url: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    timezone: TV_GUIDE_TIME_ZONE,
+  },
+]
+
+/**
+ * Verified schedule slots. Every record below is sourced from the official
+ * BTV programme guide page and preserves its source URL and verification
+ * metadata. Gaps between listed times are intentionally not filled.
+ */
+export const tvProgrammes = [
+  {
+    id: 'btv-2026-12-08-0800-ajker-sokal',
+    channelId: 'btv',
+    title: 'সরাসরি সংগীতানুষ্ঠান: আজকের সকাল',
+    category: 'Music',
+    startTime: '2026-12-08T08:00:00+06:00',
+    endTime: '2026-12-08T08:45:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-0925-krishi-o-khamarir-kotha',
+    channelId: 'btv',
+    title: 'কৃষি ভিত্তিক অনুষ্ঠান: কৃষি ও খামারির কথা',
+    category: 'Education',
+    startTime: '2026-12-08T09:25:00+06:00',
+    endTime: '2026-12-08T09:50:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-1035-nupurer-chonde',
+    channelId: 'btv',
+    title: 'শিশু-কিশোরদের অংশগ্রহণে নৃত্য বিষয়ক অনুষ্ঠান: নূপুরের ছন্দে',
+    category: 'Entertainment',
+    startTime: '2026-12-08T10:35:00+06:00',
+    endTime: '2026-12-08T11:05:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-1130-amader-muktijuddho',
+    channelId: 'btv',
+    title: 'মুক্তিযুদ্ধ বিষয়ক অনুষ্ঠান: আমাদের মুক্তিযুদ্ধ',
+    category: 'Documentary',
+    startTime: '2026-12-08T11:30:00+06:00',
+    endTime: '2026-12-08T11:55:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-1155-promotional-filler',
+    channelId: 'btv',
+    title: 'প্রমোশনাল/ফিলার',
+    category: 'Filler',
+    startTime: '2026-12-08T11:55:00+06:00',
+    endTime: '2026-12-08T12:00:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-1200-amader-rosui-ghor',
+    channelId: 'btv',
+    title: 'রান্না বিষয়ক অনুষ্ঠান: আমাদের রসুই ঘর',
+    category: 'Lifestyle',
+    startTime: '2026-12-08T12:00:00+06:00',
+    endTime: '2026-12-08T12:20:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-1700-dolonchapa',
+    channelId: 'btv',
+    title: 'নজরুল সঙ্গীতের অনুষ্ঠান: দোলনচাঁপা',
+    category: 'Music',
+    startTime: '2026-12-08T17:00:00+06:00',
+    endTime: '2026-12-08T18:00:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-1945-promotional-filler',
+    channelId: 'btv',
+    title: 'প্রমোশনাল/ফিলার',
+    category: 'Filler',
+    startTime: '2026-12-08T19:45:00+06:00',
+    endTime: '2026-12-08T20:00:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-2000-8pm-news',
+    channelId: 'btv',
+    title: 'রাত ৮ টার সংবাদ',
+    category: 'News',
+    startTime: '2026-12-08T20:00:00+06:00',
+    endTime: '2026-12-08T20:50:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-2050-promotional-filler',
+    channelId: 'btv',
+    title: 'প্রমোশনাল/ফিলার',
+    category: 'Filler',
+    startTime: '2026-12-08T20:50:00+06:00',
+    endTime: '2026-12-08T21:00:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-2100-thake-tobuo-bhalobasha',
+    channelId: 'btv',
+    title: 'এ সপ্তাহের নাটক: থাকে তবুও ভালোবাসা',
+    category: 'Drama',
+    startTime: '2026-12-08T21:00:00+06:00',
+    endTime: '2026-12-08T21:45:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-2200-the-music-legends',
+    channelId: 'btv',
+    title: 'সংগীতানুষ্ঠান: দ্যা মিউজিক লেজেন্ডস',
+    category: 'Music',
+    startTime: '2026-12-08T22:00:00+06:00',
+    endTime: '2026-12-08T23:05:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+  {
+    id: 'btv-2026-12-08-2305-banchao-dhoritri-banchuk-pran',
+    channelId: 'btv',
+    title: 'পরিবেশ ও জলবায়ু বিষয়ক অনুষ্ঠান: বাঁচাও ধরিত্রী বাঁচুক প্রাণ',
+    category: 'Documentary',
+    startTime: '2026-12-08T23:05:00+06:00',
+    endTime: '2026-12-08T23:30:00+06:00',
+    date: '2026-12-08',
+    sourceUrl: BTV_SOURCE_URL,
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    verifiedAt: '2026-12-08',
+    lastVerifiedAt: '2026-12-08',
+  },
+]
 
 export const hasTvScheduleData = tvProgrammes.length > 0
 
