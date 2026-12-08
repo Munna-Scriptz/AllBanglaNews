@@ -104,23 +104,23 @@ export default function About() {
       {/* ------------ Temp ---------------- */}
       <div>
         <a href="https://smolspot.com/projects/all-bangla-newspapers?utm_source=badge" target="_blank" rel="noopener noreferrer">
-          <img src="https://smolspot.com/smolspot/images/badges/featured-on-dark.svg" alt="Featured on Smol Spot" style="height:44px;width:auto" />
+          <img src="https://smolspot.com/smolspot/images/badges/featured-on-dark.svg" alt="Featured on Smol Spot" />
         </a>
 
         <a href="https://shiplaun.ch/projects/all-bangla-newspapers?utm_source=badge" target="_blank" rel="noopener noreferrer">
-          <img src="https://shiplaun.ch/shiplaunch/images/badges/featured-on-light.svg" alt="Featured on Ship Launch" style="height:44px;width:auto" />
+          <img src="https://shiplaun.ch/shiplaunch/images/badges/featured-on-light.svg" alt="Featured on Ship Launch" />
         </a>
 
         <a href="https://smolrank.com/projects/all-bangla-newspapers?utm_source=badge" target="_blank" rel="noopener noreferrer">
-          <img src="https://smolrank.com/smolrank/images/badges/featured-on-light.svg" alt="Featured on Smol Rank" style="height:44px;width:auto" />
+          <img src="https://smolrank.com/smolrank/images/badges/featured-on-light.svg" alt="Featured on Smol Rank" />
         </a>
 
         <a href="https://supalaun.ch/projects/all-bangla-newspapers?utm_source=badge" target="_blank" rel="noopener noreferrer">
-          <img src="https://supalaun.ch/supalaunch/images/badges/featured-on-light.svg" alt="Featured on Supa Launch" style="height:44px;width:auto" />
+          <img src="https://supalaun.ch/supalaunch/images/badges/featured-on-light.svg" alt="Featured on Supa Launch" />
         </a>
 
         <a href="https://lookingfortools.com/projects/all-bangla-newspapers?utm_source=badge" target="_blank" rel="noopener noreferrer">
-          <img src="https://lookingfortools.com/lookingfortools/images/badges/featured-on-light.svg" alt="Featured on Looking For Tools" style="height:44px;width:auto" />
+          <img src="https://lookingfortools.com/lookingfortools/images/badges/featured-on-light.svg" alt="Featured on Looking For Tools" />
         </a>
 
       </div>
