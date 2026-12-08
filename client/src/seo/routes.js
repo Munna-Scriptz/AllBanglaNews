@@ -17,6 +17,7 @@ import {
   dailyNewspapers,
 } from '../data/dailyNewspapers.js'
 import { worldwidePublications } from '../data/banglaNewspapersWorldwide.js'
+import { TV_GUIDE_LAST_REVIEWED, tvGuideFaqs } from '../data/tvGuide.js'
 import {
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_ALT,
@@ -257,6 +258,25 @@ export const staticPageRoutes = [
       name: entry.name,
       url: entry.website,
     })),
+  },
+  {
+    id: 'tv-guide',
+    path: '/tv-guide',
+    label: 'TV Guide',
+    categoryId: null,
+    breadcrumbParent: {
+      label: 'TV Channels',
+      path: '/tv-channels',
+    },
+    pageType: 'WebPage',
+    title: "TV Guide Tonight in Bangladesh – Today's TV Schedule",
+    description:
+      "Find what's on TV tonight in Bangladesh. Browse today's television programme schedules, current shows, and upcoming programmes across Bangladeshi TV channels.",
+    robots: INDEX_ROBOTS,
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: 'TV guide tonight in Bangladesh – today’s TV schedule',
+    faqs: tvGuideFaqs,
+    dateModified: TV_GUIDE_LAST_REVIEWED,
   },
   {
     id: 'top-newspapers',

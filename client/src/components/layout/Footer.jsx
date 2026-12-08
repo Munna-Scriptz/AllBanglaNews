@@ -20,6 +20,7 @@ const exploreLinks = [
   { label: 'Complete directory', to: '/#directory' },
   { label: 'E-Papers', to: '/e-paper' },
   { label: 'TV Channels', to: '/tv-channels' },
+  { label: 'TV Guide', to: '/tv-guide' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
   { label: 'Privacy', to: '/privacy' },

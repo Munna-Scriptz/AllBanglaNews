@@ -95,6 +95,10 @@ const buildPage = (meta, type = 'WebPage') => {
     }
   }
 
+  if (meta.dateModified) {
+    page.dateModified = meta.dateModified
+  }
+
   return page
 }
 
@@ -131,6 +135,24 @@ const buildBreadcrumb = (meta) => {
     '@type': 'BreadcrumbList',
     '@id': `${pageUrl}#breadcrumb`,
     itemListElement: items,
+  }
+}
+
+const buildFaq = (meta) => {
+  const pageUrl = meta.canonical
+  if (!pageUrl || !meta.faqs?.length) return null
+
+  return {
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    mainEntity: meta.faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
   }
 }
 
@@ -187,6 +209,8 @@ export const buildSchemas = (meta) => {
     if (breadcrumb) graph.push(breadcrumb)
   }
   if (itemList) graph.push(itemList)
+  const faq = buildFaq(meta)
+  if (faq) graph.push(faq)
 
   return {
     '@context': 'https://schema.org',
