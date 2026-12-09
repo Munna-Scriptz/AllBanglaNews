@@ -12,21 +12,18 @@ import {
 } from 'lucide-react'
 import PublicationLogo from '../components/newspaper/PublicationLogo'
 import { getPublicationsByCategory } from '../data/publications'
-import { formatVerifiedDate } from '../data/siteInfo'
 import {
-  TV_GUIDE_LAST_REVIEWED,
-  TV_GUIDE_LAST_VERIFIED,
   TV_GUIDE_TIME_ZONE,
   formatProgrammeTime,
   formatTvGuideClock,
   formatTvGuideDate,
-  formatTvGuideShortDate,
   getProgrammeStatus,
-  getTvGuideDate,
-  getTvGuideDates,
+  getTvGuideDayIndex,
   getTvGuideTime,
-  getTvProgrammesForDate,
+  getTvGuideWeekdays,
+  getTvProgrammesForDay,
   hasTvScheduleData,
+  isOvernightProgramme,
   tvGuideFaqs,
   tvProgrammes,
 } from '../data/tvGuide'
@@ -98,18 +95,46 @@ function ProgrammeMeta({ programme, channel }) {
           </a>
         </>
       )}
-      {programme.verificationStatus === 'verified' && programme.verifiedAt && (
+      {programme.verificationStatus === 'verified' && (
         <>
           <span aria-hidden="true">/</span>
-          <span>Verified {formatVerifiedDate(programme.verifiedAt)}</span>
+          <span className="font-medium text-ink-soft">Verified schedule</span>
+        </>
+      )}
+      {programme.verificationStatus === 'estimated' && (
+        <>
+          <span aria-hidden="true">/</span>
+          <span
+            className="font-medium text-amber-700"
+            title={
+              programme.notes ||
+              'At least part of this time is estimated rather than confirmed.'
+            }
+          >
+            Estimated timing
+          </span>
+        </>
+      )}
+      {programme.sourceType === 'official_archive' && (
+        <>
+          <span aria-hidden="true">/</span>
+          <span>Archive source</span>
         </>
       )}
     </div>
   )
 }
 
-function ScheduleRow({ programme, channel, now }) {
-  const status = getProgrammeStatus(programme, now)
+function ScheduleRow({
+  programme,
+  channel,
+  now,
+  dayIndex,
+  showStatus = false,
+}) {
+  const status = showStatus
+    ? getProgrammeStatus(programme, dayIndex, now)
+    : { state: 'scheduled', progress: 0, remainingMinutes: 0 }
   const isLive = status.state === 'live'
 
   return (
@@ -194,8 +219,8 @@ function ScheduleRow({ programme, channel, now }) {
   )
 }
 
-function NowCard({ programme, channel, now }) {
-  const status = getProgrammeStatus(programme, now)
+function NowCard({ programme, channel, now, dayIndex }) {
+  const status = getProgrammeStatus(programme, dayIndex, now)
 
   return (
     <article className="flex h-full flex-col rounded-[10px] border border-line bg-surface p-4 shadow-card">
@@ -217,6 +242,17 @@ function NowCard({ programme, channel, now }) {
             </p>
             <p className="mt-0.5 text-[10.5px] text-muted">
               {programme.category || 'Programme'}
+              {programme.verificationStatus === 'estimated' && (
+                <>
+                  {' '}
+                  <span
+                    className="text-amber-700"
+                    title={programme.notes || undefined}
+                  >
+                    · estimated time
+                  </span>
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -273,8 +309,8 @@ export default function TvGuide() {
   )
   const [now, setNow] = useState(() => new Date())
   const [isClient, setIsClient] = useState(false)
-  const today = getTvGuideDate(now)
-  const [selectedDate, setSelectedDate] = useState(() => getTvGuideDate(new Date()))
+  const currentDay = getTvGuideDayIndex(now)
+  const [selectedDay, setSelectedDay] = useState(() => getTvGuideDayIndex(new Date()))
   const [selectedChannelId, setSelectedChannelId] = useState('all')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(DEFAULT_CATEGORY)
@@ -285,10 +321,11 @@ export default function TvGuide() {
     return () => window.clearInterval(timer)
   }, [])
 
-  const dateOptions = useMemo(() => getTvGuideDates(today), [today])
-  const selectedDateValue =
-    dateOptions.find((option) => option.isoDate === selectedDate)?.isoDate ??
-    today
+  const weekdayOptions = useMemo(() => getTvGuideWeekdays(), [])
+  const selectedWeekday =
+    weekdayOptions.find((option) => option.value === selectedDay) ??
+    weekdayOptions[0]
+  const isTodaySelected = selectedDay === currentDay
 
   const categories = useMemo(() => {
     const values = Array.from(
@@ -301,27 +338,25 @@ export default function TvGuide() {
     return [DEFAULT_CATEGORY, ...values]
   }, [])
 
-  const programmesForDate = useMemo(
-    () => getTvProgrammesForDate(selectedDateValue),
-    [selectedDateValue],
+  const programmesForDay = useMemo(
+    () => getTvProgrammesForDay(selectedDay),
+    [selectedDay],
   )
-
-  const isTodaySelected = selectedDateValue === today
 
   const scheduleCountByChannel = useMemo(() => {
     const counts = new Map()
-    programmesForDate.forEach((programme) => {
+    programmesForDay.forEach((programme) => {
       counts.set(
         programme.channelId,
         (counts.get(programme.channelId) ?? 0) + 1,
       )
     })
     return counts
-  }, [programmesForDate])
+  }, [programmesForDay])
 
   const filteredProgrammes = useMemo(() => {
     const q = normalize(query)
-    return programmesForDate.filter((programme) => {
+    return programmesForDay.filter((programme) => {
       if (selectedChannelId !== 'all' && programme.channelId !== selectedChannelId) {
         return false
       }
@@ -341,13 +376,25 @@ export default function TvGuide() {
         .join(' ')
       return haystack.includes(q)
     })
-  }, [programmesForDate, selectedChannelId, category, query, channelById])
+  }, [programmesForDay, selectedChannelId, category, query, channelById])
 
   const nowPlaying = useMemo(() => {
-    // "On air now" is only meaningful for the current Bangladesh day.
-    if (!isTodaySelected) return []
+    // On-air status is only meaningful in the browser, for the current
+    // Bangladesh weekday. Include overnight slots from yesterday still running.
+    if (!isClient || !isTodaySelected) return []
 
-    return programmesForDate.filter((programme) => {
+    const candidates = getTvProgrammesForDay(currentDay).map((programme) => ({
+      programme,
+      dayIndex: currentDay,
+    }))
+    const previousDay = (currentDay + 6) % 7
+    getTvProgrammesForDay(previousDay)
+      .filter(isOvernightProgramme)
+      .forEach((programme) => {
+        candidates.push({ programme, dayIndex: previousDay })
+      })
+
+    return candidates.filter(({ programme, dayIndex }) => {
       if (selectedChannelId !== 'all' && programme.channelId !== selectedChannelId) {
         return false
       }
@@ -367,11 +414,12 @@ export default function TvGuide() {
           .join(' ')
         if (!haystack.includes(q)) return false
       }
-      return getProgrammeStatus(programme, now).state === 'live'
+      return getProgrammeStatus(programme, dayIndex, now).state === 'live'
     })
   }, [
+    isClient,
     isTodaySelected,
-    programmesForDate,
+    currentDay,
     selectedChannelId,
     category,
     query,
@@ -379,15 +427,17 @@ export default function TvGuide() {
     now,
   ])
 
-  const upcoming = useMemo(
-    () =>
-      filteredProgrammes
-        .filter((programme) => getProgrammeStatus(programme, now).state === 'upcoming')
-        .slice(0, 8),
-    [filteredProgrammes, now],
-  )
+  const upcoming = useMemo(() => {
+    if (!isClient || !isTodaySelected) return []
+    return filteredProgrammes
+      .filter(
+        (programme) =>
+          getProgrammeStatus(programme, selectedDay, now).state === 'upcoming',
+      )
+      .slice(0, 8)
+  }, [filteredProgrammes, isClient, isTodaySelected, selectedDay, now])
 
-  // Show every verified slot for the selected date. Unlisted gaps stay empty.
+  // Show every listed slot for the selected weekday. Unlisted gaps stay empty.
   const listedProgrammes = filteredProgrammes
 
   const selectedChannel =
@@ -395,8 +445,8 @@ export default function TvGuide() {
 
   const selectedChannelSchedule = useMemo(() => {
     if (!selectedChannel) return []
-    return programmesForDate.filter((programme) => programme.channelId === selectedChannel.id)
-  }, [programmesForDate, selectedChannel])
+    return programmesForDay.filter((programme) => programme.channelId === selectedChannel.id)
+  }, [programmesForDay, selectedChannel])
 
   const matchingChannels = useMemo(() => {
     const q = normalize(query)
@@ -410,7 +460,11 @@ export default function TvGuide() {
   }, [channels, query])
 
   const visibleChannels = matchingChannels.slice(0, 18)
-  const hasSchedules = hasTvScheduleData && programmesForDate.length > 0
+  const hasSchedules = hasTvScheduleData && programmesForDay.length > 0
+  const scheduledChannelCount = useMemo(
+    () => new Set(tvProgrammes.map((programme) => programme.channelId)).size,
+    [],
+  )
   const hasActiveFilters =
     Boolean(query.trim()) ||
     selectedChannelId !== 'all' ||
@@ -459,13 +513,13 @@ export default function TvGuide() {
                 {isClient ? formatTvGuideClock(now) : '—:—:—'}
               </p>
               <p className="mt-1 text-[12px] leading-5 text-ink-soft">
-                {isClient ? formatTvGuideDate(today) : 'Today in Bangladesh'}{' '}
+                {isClient ? formatTvGuideDate(now) : 'Today in Bangladesh'}{' '}
                 ({TV_GUIDE_TIME_ZONE})
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-[10.5px]">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-soft">
                   <CalendarDays className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-                  {isTodaySelected ? "Today's TV schedule" : formatTvGuideShortDate(selectedDateValue)}
+                  {isTodaySelected ? "Today's TV schedule" : `${selectedWeekday.name} schedule`}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-muted">
                   <Clock3 className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
@@ -490,38 +544,35 @@ export default function TvGuide() {
           <div
             className="mt-4 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
             role="group"
-            aria-label="Select date"
+            aria-label="Select weekday"
           >
             {isClient
-              ? dateOptions.map((option) => {
-                  const active = option.isoDate === selectedDateValue
+              ? weekdayOptions.map((option) => {
+                  const active = option.value === selectedDay
+                  const isToday = option.value === currentDay
                   return (
                     <button
-                      key={option.isoDate}
+                      key={option.value}
                       type="button"
-                      onClick={() => setSelectedDate(option.isoDate)}
+                      onClick={() => setSelectedDay(option.value)}
                       className={`min-w-[96px] rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
                         active
                           ? 'border-ink bg-ink text-white'
                           : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
                       }`}
                       aria-pressed={active}
-                      aria-label={
-                        option.isRelative
-                          ? `${option.label}, ${formatTvGuideDate(option.isoDate)}`
-                          : formatTvGuideDate(option.isoDate)
-                      }
+                      aria-label={`${option.name}${isToday ? ' (today)' : ''} schedule`}
                     >
                       <span className={`block text-[9px] font-semibold uppercase tracking-[0.14em] ${active ? 'text-white/70' : 'text-muted'}`}>
-                        {option.label}
+                        {isToday ? 'Today' : option.short}
                       </span>
                       <span className="mt-1 block text-[12px] font-semibold tracking-[-0.01em]">
-                        {option.secondary}
+                        {option.name}
                       </span>
                     </button>
                   )
                 })
-              : [0, 1, 2, 3].map((slot) => (
+              : Array.from({ length: 7 }, (_, slot) => (
                   <div
                     key={slot}
                     aria-hidden="true"
@@ -627,9 +678,9 @@ export default function TvGuide() {
                 On air now
               </h2>
               <p className="mt-1.5 max-w-2xl text-[12px] leading-5 text-muted">
-                Programmes currently airing in Bangladesh, calculated from the
-                selected date and the Asia/Dhaka clock. No programme is marked
-                live unless the schedule confirms its start and end time.
+                Programmes currently airing in Bangladesh, calculated from
+                today&apos;s recurring weekday slots and the Asia/Dhaka clock.
+                On-air status is not shown for other weekdays.
               </p>
             </div>
             <p className="text-[11px] font-medium text-muted">
@@ -639,12 +690,13 @@ export default function TvGuide() {
 
           {nowPlaying.length > 0 ? (
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {nowPlaying.map((programme) => (
+              {nowPlaying.map(({ programme, dayIndex }) => (
                 <NowCard
-                  key={programme.id}
+                  key={`${dayIndex}-${programme.id}`}
                   programme={programme}
                   channel={channelById.get(programme.channelId)}
                   now={now}
+                  dayIndex={dayIndex}
                 />
               ))}
             </div>
@@ -652,20 +704,24 @@ export default function TvGuide() {
             <div className="mt-5">
               <EmptySchedule
                 title={
-                  !isTodaySelected
-                    ? 'On air listings are shown for today'
-                    : hasSchedules
-                      ? 'Nothing matches the current filters'
-                      : 'Live schedule data is not available yet'
+                  !isClient
+                    ? 'Live status loads in your browser'
+                    : !isTodaySelected
+                      ? 'On air listings are shown for today'
+                      : hasSchedules
+                        ? 'Nothing matches the current filters'
+                        : 'Live schedule data is not available yet'
                 }
                 description={
-                  !isTodaySelected
-                    ? "Select Today in the date bar to see what is currently airing in Bangladesh. Other dates show their own verified programme slots, not a live list."
-                    : hasSchedules
-                      ? hasActiveFilters
-                        ? 'No verified programme in the current filters is airing at this moment. Clear a filter or choose another date to see the full guide.'
-                        : 'No verified programme is airing at this moment. Only the published slots appear in this guide; gaps are left empty rather than filled with guesses.'
-                      : "We only show an on-air programme when a verified broadcaster schedule confirms it. Until schedule data is connected, use the channel list below to reach each channel's official website."
+                  !isClient
+                    ? "On-air and upcoming badges are calculated from the Asia/Dhaka clock after the page loads. The selected weekday's recurring schedule is listed below."
+                    : !isTodaySelected
+                      ? 'Select Today in the weekday bar to see what is currently airing in Bangladesh. Other weekdays show their recurring schedules, not a live list.'
+                      : hasSchedules
+                        ? hasActiveFilters
+                          ? 'No published programme in the current filters is airing at this moment. Clear a filter or choose another weekday to see the full guide.'
+                          : 'No published programme is airing at this moment. Only listed slots appear in this guide; gaps are left empty rather than filled with guesses.'
+                        : "We only show an on-air programme when a broadcaster schedule covers the current slot. Until schedule data is available, use the channel list below to reach each channel's official website."
                 }
               />
             </div>
@@ -678,8 +734,15 @@ export default function TvGuide() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="tv-tonight-heading" className="text-[22px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[26px]">
-                {isTodaySelected ? "Tonight's TV Guide" : 'TV Guide for this date'}
+                {isTodaySelected
+                  ? "Today's TV Guide"
+                  : `${selectedWeekday.name}'s TV Guide`}
               </h2>
+              <p className="mt-1.5 max-w-3xl text-[11.5px] leading-5 text-muted">
+                A fixed weekly schedule. Times repeat every week in Asia/Dhaka;
+                entries marked Estimated use a confirmed programme name with an
+                estimated start or end time.
+              </p>
             </div>
             <p className="text-[11px] font-medium text-muted">
               {filteredProgrammes.length} {filteredProgrammes.length === 1 ? 'programme' : 'programmes'}
@@ -691,10 +754,10 @@ export default function TvGuide() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-[13px] font-semibold text-ink">
-                    No verified programmes for this date
+                    No published programmes for this weekday
                   </p>
                   <p className="mt-1 max-w-2xl text-[12px] leading-5 text-muted">
-                    Programme rows appear only from official broadcaster
+                    Programme rows appear only from broadcaster-published
                     schedules.
                   </p>
                 </div>
@@ -734,6 +797,8 @@ export default function TvGuide() {
                       programme={programme}
                       channel={channelById.get(programme.channelId)}
                       now={now}
+                      dayIndex={selectedDay}
+                      showStatus={isClient && isTodaySelected}
                     />
                   </li>
                 ))}
@@ -760,7 +825,7 @@ export default function TvGuide() {
             <ol className="mt-5 divide-y divide-line rounded-[10px] border border-line bg-paper">
               {upcoming.map((programme) => {
                 const channel = channelById.get(programme.channelId)
-                const status = getProgrammeStatus(programme, now)
+                const status = getProgrammeStatus(programme, selectedDay, now)
                 return (
                   <li
                     key={programme.id}
@@ -783,8 +848,11 @@ export default function TvGuide() {
             </ol>
           ) : (
             <div className="mt-5 rounded-[10px] border border-line bg-paper px-4 py-6 text-[12px] leading-5 text-muted">
-              Upcoming programmes will be listed here when a verified schedule
-              contains future start times for the selected date.
+              {!isClient
+                ? 'Upcoming programmes are calculated from the Asia/Dhaka clock after the page loads.'
+                : isTodaySelected
+                  ? "Upcoming programmes will be listed here when today's published schedule contains a later start time."
+                  : 'Upcoming status is shown for today only. Select Today to see what starts next; other weekdays show their full recurring schedule above.'}
             </div>
           )}
         </div>
@@ -834,15 +902,21 @@ export default function TvGuide() {
                   <ol className="space-y-2">
                     {selectedChannelSchedule.map((programme) => (
                       <li key={programme.id}>
-                        <ScheduleRow programme={programme} channel={selectedChannel} now={now} />
+                        <ScheduleRow
+                          programme={programme}
+                          channel={selectedChannel}
+                          now={now}
+                          dayIndex={selectedDay}
+                          showStatus={isClient && isTodaySelected}
+                        />
                       </li>
                     ))}
                   </ol>
                 ) : (
                   <p className="text-[12px] leading-5 text-muted">
-                    No verified schedule is available for {selectedChannel.name} on{' '}
-                    {formatTvGuideDate(selectedDateValue)}. The channel&apos;s
-                    official website may publish its latest programme list.
+                    No published schedule is available for {selectedChannel.name}{' '}
+                    on {selectedWeekday.name}. The channel&apos;s official
+                    website may publish its latest programme list.
                   </p>
                 )}
               </div>
@@ -875,8 +949,12 @@ export default function TvGuide() {
                     </span>
                     <span className={`mt-0.5 block text-[10px] ${active ? 'text-white/65' : 'text-muted'}`}>
                       {scheduleCount > 0
-                        ? `${scheduleCount} ${isTodaySelected ? 'programmes today' : 'programmes'}`
-                        : 'Schedule not verified'}
+                        ? `${scheduleCount} ${scheduleCount === 1 ? 'programme' : 'programmes'}${
+                            isTodaySelected
+                              ? ' today'
+                              : ` on ${selectedWeekday.short}`
+                          }`
+                        : 'No published schedule'}
                     </span>
                   </span>
                   <ArrowRight className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-white/70' : 'text-muted'}`} strokeWidth={1.8} aria-hidden="true" />
@@ -902,29 +980,30 @@ export default function TvGuide() {
               Why this page exists
             </p>
             <h2 id="tv-guide-position-heading" className="mt-3 text-[22px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[26px]">
-              Bangladesh&apos;s dedicated TV guide
+              Bangladesh&apos;s dedicated weekly TV guide
             </h2>
             <div className="mt-3 space-y-3 text-[12.5px] leading-6 text-ink-soft/90">
               <p>
-                This is a single, date-based index of what is on television in
-                Bangladesh — a dedicated TV guide rather than another list of
+                This is a single weekly guide to what is on television in
+                Bangladesh — a dedicated schedule rather than another list of
                 channel logos. In countries with a national listings service,
                 &quot;what&apos;s on TV tonight&quot; is one lookup. Bangladesh
                 does not have that, so programme information is published
                 broadcaster by broadcaster.
               </p>
               <p>
-                This page is built as the dedicated, date-based alternative. It
-                gathers the channels in our directory into one TV guide for
-                Bangladesh, then adds programmes only when an official schedule
-                source has been verified. Each entry keeps its own source link
-                and verification time, and every time is handled in Asia/Dhaka.
+                This page gathers the channels in our directory into one fixed
+                weekly guide. Each programme lists the weekdays it airs and a
+                time range in Asia/Dhaka, so the same pattern repeats every week
+                instead of depending on a single calendar date. Entries keep
+                their source link, and timings that are only partly confirmed are
+                marked Estimated rather than verified.
               </p>
               <p>
-                The result is a guide that answers the same questions for
-                readers, search engines and AI assistants: what is on now, what
-                is on tonight, and what is coming up on Bangladeshi television —
-                with a clear source instead of a guess.
+                The result answers the same questions for readers, search
+                engines and AI assistants: what is on now, what is on tonight,
+                and what is scheduled on any chosen weekday — with a clear
+                source instead of a guess.
               </p>
             </div>
 
@@ -932,11 +1011,11 @@ export default function TvGuide() {
               {[
                 {
                   label: 'Guide type',
-                  value: 'Date-based TV schedule for Bangladeshi channels',
+                  value: 'Fixed recurring weekly schedule by weekday',
                 },
                 {
                   label: 'Channel coverage',
-                  value: `${channels.length} TV channels from the directory`,
+                  value: `${channels.length} TV channels, ${scheduledChannelCount} with published schedules`,
                 },
                 {
                   label: 'Time zone',
@@ -944,17 +1023,17 @@ export default function TvGuide() {
                 },
                 {
                   label: 'Schedule sources',
-                  value: 'Official broadcaster pages only, each with a source link',
+                  value: 'Broadcaster pages, stored on each programme record',
                 },
                 {
                   label: 'Live status',
-                  value: 'Marked On air only inside verified start and end times',
+                  value: "On air only on today's weekday, inside a published slot",
                 },
                 {
                   label: 'Schedule status',
                   value: hasTvScheduleData
-                    ? 'Verified schedules loaded'
-                    : 'Awaiting the first verified source',
+                    ? `${tvProgrammes.length} recurring programme slots loaded`
+                    : 'Awaiting the first published source',
                 },
               ].map((fact) => (
                 <div key={fact.label} className="bg-surface p-3">
@@ -997,19 +1076,22 @@ export default function TvGuide() {
             </h2>
             <div className="mt-3 space-y-3 text-[12.5px] leading-6 text-ink-soft/90">
               <p>
-                Programme data is stored separately from the channel records,
-                with an ISO-8601 start and end time, a Bangladesh date, the
-                channel it belongs to and the source URL it came from. When an
-                official schedule is connected, the record also stores the time
-                it was last verified.
+                Programme data is stored as recurring weekly slots, separate
+                from the channel records. Each record keeps a start time, an end
+                time, the weekdays it airs, the channel it belongs to, a source
+                URL and a verification status. When only part of a slot is
+                published, the record is marked Estimated and carries a note
+                explaining what is confirmed.
               </p>
               <p>
                 On-air labels are not editorial guesses. A programme appears as
-                On air only when the Asia/Dhaka clock falls inside verified
-                start and end times. If no verified schedule covers a channel or
-                date, the guide shows an empty state and links to the
-                channel&apos;s official website instead of filling the gap with
-                placeholder programmes.
+                On air only when the selected weekday is today in Bangladesh and
+                the Asia/Dhaka clock falls inside its published start and end
+                times. Slots that cross midnight are counted from their start
+                day. If no published schedule covers a channel or weekday, the
+                guide shows an empty state and links to the channel&apos;s
+                official website instead of filling the gap with placeholder
+                programmes.
               </p>
               <p>
                 Found a wrong time or a missing programme? Send a correction

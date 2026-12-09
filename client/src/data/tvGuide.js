@@ -1,40 +1,31 @@
-﻿/**
- * TV guide schedule data.
+/**
+ * Recurring weekly TV guide schedule.
  *
- * Keep programme schedules separate from the channel directory records in
- * publications.js. Only verified broadcaster schedule data should be added
- * here. Do not add sample programmes, invented times, or guessed "live"
- * statuses.
- *
- * Expected programme shape:
- * {
- *   id: 'btv-2026-12-08-2000-news',
- *   channelId: 'btv',                  // matches publications.js id
- *   title: 'Programme title',
- *   description: 'Optional programme description.',
- *   category: 'News',
- *   startTime: '2026-12-08T20:00:00+06:00', // ISO-8601 with Asia/Dhaka offset
- *   endTime: '2026-12-08T20:50:00+06:00',
- *   date: '2026-12-08',                 // YYYY-MM-DD in Asia/Dhaka
- *   sourceUrl: 'https://example.com/schedule',
- *   sourceType: 'official',
- *   verificationStatus: 'verified',
- *   verifiedAt: '2026-12-08',
- *   lastVerifiedAt: '2026-12-08',      // kept for older schema consumers
- * }
- *
- * Unlisted gaps are deliberately left empty. Never invent a programme to
- * bridge two verified slots.
+ * Each programme is stored as a weekday pattern plus a start and end time in
+ * Asia/Dhaka. Nothing here is tied to a single calendar date and no schedule
+ * is fetched at runtime. Only broadcaster-published programme information is
+ * included; estimated timings stay labelled as estimated.
  */
 
 export const TV_GUIDE_TIME_ZONE = 'Asia/Dhaka'
 export const TV_GUIDE_LOCALE = 'en-BD'
 
-// Set when a real schedule source is connected and reviewed.
-export const TV_GUIDE_LAST_VERIFIED = '2026-12-08'
+// Date the weekly guide data and page copy were last reviewed.
+export const TV_GUIDE_LAST_REVIEWED = '2026-12-09'
 
-// Date the guide page itself was last reviewed (not a schedule date).
-export const TV_GUIDE_LAST_REVIEWED = '2026-12-08'
+/**
+ * Weekday values follow the JavaScript Date.getDay() convention used by the
+ * source data: 0 = Sunday through 6 = Saturday.
+ */
+export const TV_GUIDE_WEEKDAYS = [
+  { value: 0, name: 'Sunday', short: 'Sun' },
+  { value: 1, name: 'Monday', short: 'Mon' },
+  { value: 2, name: 'Tuesday', short: 'Tue' },
+  { value: 3, name: 'Wednesday', short: 'Wed' },
+  { value: 4, name: 'Thursday', short: 'Thu' },
+  { value: 5, name: 'Friday', short: 'Fri' },
+  { value: 6, name: 'Saturday', short: 'Sat' },
+]
 
 /**
  * Plain-language answers about how this guide works. The same strings power
@@ -45,249 +36,1527 @@ export const tvGuideFaqs = [
   {
     question: 'What is on TV tonight in Bangladesh?',
     answer:
-      "Tonight's programmes appear in the Tonight's TV Guide section, ordered by start time and grouped by channel. Only programmes from a verified broadcaster schedule are listed; if a channel's schedule has not been verified yet, the page says so instead of guessing.",
+      "Tonight's TV Guide shows the recurring programmes scheduled for today's weekday on the Bangladeshi channels covered by this guide. Pick another day in the weekday bar to see that day's schedule. Only broadcaster-published schedule data is listed, and estimated timings are labelled.",
   },
   {
-    question: 'Is there a single TV guide for all Bangladeshi TV channels?',
+    question: 'Is this a weekly TV guide or a one-day schedule?',
     answer:
-      'Bangladesh does not have one national TV listing service used by every channel, so programme information is published broadcaster by broadcaster. This page is built as a single date-based guide for the TV channels in our directory and expands as official schedules are connected.',
+      'This is a fixed, recurring weekly guide. Each programme record lists the weekdays it airs plus a start and end time in Asia/Dhaka, so the same pattern repeats every week. It is not tied to a single calendar date and it does not fetch a new schedule each day.',
   },
   {
     question: 'How does the guide decide which programme is on air now?',
     answer:
-      "On-air status is calculated from each programme's ISO-8601 start and end time in the Asia/Dhaka timezone. The On air list is shown only for today's selected date, and a programme is marked On air only when the current Bangladesh time falls inside its verified slot.",
+      "On-air status is calculated from the selected weekday, the programme's recurring start and end time, and the current Asia/Dhaka clock. On-air listings appear only when the selected weekday is today in Bangladesh. A slot that crosses midnight is counted from its start day, so it can remain on air after midnight.",
+  },
+  {
+    question: 'Are all programme times verified?',
+    answer:
+      'No. Records marked Verified match a published broadcaster schedule. Records marked Estimated keep a confirmed programme name or start time, but at least part of the slot is estimated, and the attached note explains what is confirmed. Estimated timings are never labelled as verified. Broadcasters can still change times for live events, breaking news or special programming, so the official page remains the final authority.',
   },
   {
     question: 'Which Bangladeshi channels are included in the TV guide?',
     answer:
-      "The guide reuses the TV channel records in our directory, including news and entertainment broadcasters. Every channel card links to the broadcaster's official website so you can check its own schedule when a verified listing is not available.",
+      'The guide lists schedules for channels in our TV directory that publish usable programme information, including Maasranga TV, RTV, ATN Bangla, BTV and NTV. Channels without a reviewed schedule still appear in the channel browser with a link to their official website, rather than with invented programmes.',
   },
   {
     question: 'Why do some channels show no programme schedule?',
     answer:
-      'Schedules are added only from official broadcaster sources, with a source link and verification time recorded for each programme. Channels without a connected or reviewed source show an empty state rather than placeholder programmes.',
+      'Programmes are added only from a broadcaster source, with the source URL stored on each record. If a channel has no published weekly listing, or its listing could not be reviewed, the guide shows an empty state for that channel on the selected weekday instead of filling the gap with placeholder programmes.',
   },
 ]
 
-const BTV_SOURCE_URL = 'https://migrate.btvlive.gov.bd/channel/BTV'
-
+/**
+ * Broadcaster pages used by the schedule records below. Only sources that
+ * actually back a programme record are listed.
+ */
 export const tvScheduleSources = [
   {
-    channelId: 'btv',
-    name: 'BTV programme guide',
-    url: BTV_SOURCE_URL,
+    channelId: 'maasranga-tv',
+    name: 'Maasranga TV weekly schedule',
+    url: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
-    verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
+    timezone: TV_GUIDE_TIME_ZONE,
+  },
+  {
+    channelId: 'rtv',
+    name: 'RTV weekly schedule',
+    url: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    timezone: TV_GUIDE_TIME_ZONE,
+  },
+  {
+    channelId: 'atn-bangla',
+    name: 'ATN Bangla schedule',
+    url: 'https://atnbangla.tv/',
+    sourceType: 'official',
+    timezone: TV_GUIDE_TIME_ZONE,
+  },
+  {
+    channelId: 'btv',
+    name: 'BTV programme timetable (archive)',
+    url: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    timezone: TV_GUIDE_TIME_ZONE,
+  },
+  {
+    channelId: 'ntv',
+    name: 'NTV news video archive',
+    url: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
     timezone: TV_GUIDE_TIME_ZONE,
   },
 ]
 
 /**
- * Verified schedule slots. Every record below is sourced from the official
- * BTV programme guide page and preserves its source URL and verification
- * metadata. Gaps between listed times are intentionally not filled.
+ * Recurring weekly schedule slots. Every record preserves the broadcaster
+ * source, its publication type and its verification status. Gaps between
+ * listed times are intentionally not filled.
  */
 export const tvProgrammes = [
   {
-    id: 'btv-2026-12-08-0800-ajker-sokal',
-    channelId: 'btv',
-    title: 'সরাসরি সংগীতানুষ্ঠান: আজকের সকাল',
-    category: 'Music',
-    startTime: '2026-12-08T08:00:00+06:00',
-    endTime: '2026-12-08T08:45:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
-    sourceType: 'official',
-    verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
-  },
-  {
-    id: 'btv-2026-12-08-0925-krishi-o-khamarir-kotha',
-    channelId: 'btv',
-    title: 'কৃষি ভিত্তিক অনুষ্ঠান: কৃষি ও খামারির কথা',
-    category: 'Education',
-    startTime: '2026-12-08T09:25:00+06:00',
-    endTime: '2026-12-08T09:50:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
-    sourceType: 'official',
-    verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
-  },
-  {
-    id: 'btv-2026-12-08-1035-nupurer-chonde',
-    channelId: 'btv',
-    title: 'শিশু-কিশোরদের অংশগ্রহণে নৃত্য বিষয়ক অনুষ্ঠান: নূপুরের ছন্দে',
-    category: 'Entertainment',
-    startTime: '2026-12-08T10:35:00+06:00',
-    endTime: '2026-12-08T11:05:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
-    sourceType: 'official',
-    verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
-  },
-  {
-    id: 'btv-2026-12-08-1130-amader-muktijuddho',
-    channelId: 'btv',
-    title: 'মুক্তিযুদ্ধ বিষয়ক অনুষ্ঠান: আমাদের মুক্তিযুদ্ধ',
-    category: 'Documentary',
-    startTime: '2026-12-08T11:30:00+06:00',
-    endTime: '2026-12-08T11:55:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
-    sourceType: 'official',
-    verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
-  },
-  {
-    id: 'btv-2026-12-08-1155-promotional-filler',
-    channelId: 'btv',
-    title: 'প্রমোশনাল/ফিলার',
-    category: 'Filler',
-    startTime: '2026-12-08T11:55:00+06:00',
-    endTime: '2026-12-08T12:00:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
-    sourceType: 'official',
-    verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
-  },
-  {
-    id: 'btv-2026-12-08-1200-amader-rosui-ghor',
-    channelId: 'btv',
-    title: 'রান্না বিষয়ক অনুষ্ঠান: আমাদের রসুই ঘর',
+    id: 'maasranga-ranga-sokal',
+    channelId: 'maasranga-tv',
+    title: 'রাঙা সকাল',
     category: 'Lifestyle',
-    startTime: '2026-12-08T12:00:00+06:00',
-    endTime: '2026-12-08T12:20:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
+    startTime: '07:00',
+    endTime: '09:00',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
     verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
+    notes: '',
   },
   {
-    id: 'btv-2026-12-08-1700-dolonchapa',
-    channelId: 'btv',
-    title: 'নজরুল সঙ্গীতের অনুষ্ঠান: দোলনচাঁপা',
-    category: 'Music',
-    startTime: '2026-12-08T17:00:00+06:00',
-    endTime: '2026-12-08T18:00:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
+    id: 'maasranga-bangla-film-morning',
+    channelId: 'maasranga-tv',
+    title: 'বাংলা চলচ্চিত্র',
+    category: 'Movie',
+    startTime: '09:00',
+    endTime: '12:00',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
     verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
+    notes: '',
   },
   {
-    id: 'btv-2026-12-08-1945-promotional-filler',
-    channelId: 'btv',
-    title: 'প্রমোশনাল/ফিলার',
-    category: 'Filler',
-    startTime: '2026-12-08T19:45:00+06:00',
-    endTime: '2026-12-08T20:00:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
-    sourceType: 'official',
-    verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
-  },
-  {
-    id: 'btv-2026-12-08-2000-8pm-news',
-    channelId: 'btv',
-    title: 'রাত ৮ টার সংবাদ',
+    id: 'maasranga-noon-news',
+    channelId: 'maasranga-tv',
+    title: 'মাছরাঙা সংবাদ',
     category: 'News',
-    startTime: '2026-12-08T20:00:00+06:00',
-    endTime: '2026-12-08T20:50:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
+    startTime: '12:00',
+    endTime: '12:10',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
     verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
+    notes: '',
   },
   {
-    id: 'btv-2026-12-08-2050-promotional-filler',
-    channelId: 'btv',
-    title: 'প্রমোশনাল/ফিলার',
-    category: 'Filler',
-    startTime: '2026-12-08T20:50:00+06:00',
-    endTime: '2026-12-08T21:00:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
+    id: 'maasranga-motu-patlu-1',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: মোটু পাতলু',
+    category: 'Kids',
+    startTime: '12:10',
+    endTime: '12:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
     verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
+    notes: '',
   },
   {
-    id: 'btv-2026-12-08-2100-thake-tobuo-bhalobasha',
-    channelId: 'btv',
-    title: 'এ সপ্তাহের নাটক: থাকে তবুও ভালোবাসা',
+    id: 'maasranga-shiva-1',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: শিবা',
+    category: 'Kids',
+    startTime: '12:30',
+    endTime: '13:00',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-kimon-1',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: কিমন',
+    category: 'Kids',
+    startTime: '13:00',
+    endTime: '13:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-chiku-banti-1',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: চিকু আর বান্টি',
+    category: 'Kids',
+    startTime: '13:30',
+    endTime: '14:00',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-afternoon-news',
+    channelId: 'maasranga-tv',
+    title: 'দুপুরের মাছরাঙা সংবাদ',
+    category: 'News',
+    startTime: '14:00',
+    endTime: '14:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-motu-patlu-2',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: মোটু পাতলু',
+    category: 'Kids',
+    startTime: '14:30',
+    endTime: '15:00',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-shiva-2',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: শিবা',
+    category: 'Kids',
+    startTime: '15:00',
+    endTime: '15:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-kimon-2',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: কিমন',
+    category: 'Kids',
+    startTime: '15:30',
+    endTime: '16:00',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-chiku-banti-2',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: চিকু আর বান্টি',
+    category: 'Kids',
+    startTime: '16:00',
+    endTime: '16:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-ninja-hattori',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: নিনজা হাতোরি',
+    category: 'Kids',
+    startTime: '16:30',
+    endTime: '17:00',
+    days: [0, 1, 2, 3],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-sisimpur',
+    channelId: 'maasranga-tv',
+    title: 'সিসিমপুর',
+    category: 'Kids',
+    startTime: '16:30',
+    endTime: '17:00',
+    days: [4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-desher-sangbad',
+    channelId: 'maasranga-tv',
+    title: 'দেশের সংবাদ',
+    category: 'News',
+    startTime: '17:00',
+    endTime: '17:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-motu-patlu-3',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: মোটু পাতলু',
+    category: 'Kids',
+    startTime: '17:30',
+    endTime: '18:00',
+    days: [0, 1, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-shiva-3',
+    channelId: 'maasranga-tv',
+    title: 'কার্টুন সিরিজ: শিবা',
+    category: 'Kids',
+    startTime: '17:30',
+    endTime: '18:00',
+    days: [2, 3, 4, 5],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-news-show',
+    channelId: 'maasranga-tv',
+    title: 'নিউজ শো',
+    category: 'News',
+    startTime: '18:00',
+    endTime: '18:30',
+    days: [0, 1, 2, 3, 4, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-doctors-chamber',
+    channelId: 'maasranga-tv',
+    title: 'স্কয়ার হসপিটাল ডক্টরস্ চেম্বার',
+    category: 'Health',
+    startTime: '18:00',
+    endTime: '18:30',
+    days: [5],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-entertainment-saradin',
+    channelId: 'maasranga-tv',
+    title: 'বিনোদন সারাদিন',
+    category: 'Entertainment',
+    startTime: '18:30',
+    endTime: '19:00',
+    days: [0, 1, 2, 3, 4, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-evening-news',
+    channelId: 'maasranga-tv',
+    title: 'সন্ধ্যার মাছরাঙা সংবাদ',
+    category: 'News',
+    startTime: '19:00',
+    endTime: '19:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-khelar-mathe',
+    channelId: 'maasranga-tv',
+    title: 'খেলার মাঠে',
+    category: 'Sports',
+    startTime: '19:30',
+    endTime: '20:00',
+    days: [0, 1, 2, 3, 4, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-radhunir-rannaghor',
+    channelId: 'maasranga-tv',
+    title: 'রাঁধুনী’র রান্নাঘর: বাংলার সেরা ১০০ রেসিপি',
+    category: 'Cooking',
+    startTime: '19:30',
+    endTime: '20:00',
+    days: [5],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-middle-class-family',
+    channelId: 'maasranga-tv',
+    title: 'ধারাবাহিক নাটক: মিডল ক্লাস ফ্যামিলি',
     category: 'Drama',
-    startTime: '2026-12-08T21:00:00+06:00',
-    endTime: '2026-12-08T21:45:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
+    startTime: '20:00',
+    endTime: '20:30',
+    days: [0, 1, 2, 3, 4],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
     verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
+    notes: '',
   },
   {
-    id: 'btv-2026-12-08-2200-the-music-legends',
-    channelId: 'btv',
-    title: 'সংগীতানুষ্ঠান: দ্যা মিউজিক লেজেন্ডস',
+    id: 'maasranga-single-drama-saturday',
+    channelId: 'maasranga-tv',
+    title: 'একক নাটক',
+    category: 'Drama',
+    startTime: '20:00',
+    endTime: '20:30',
+    days: [6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-bishwas-sardar',
+    channelId: 'maasranga-tv',
+    title: 'ধারাবাহিক নাটক: বিশ্বাস বনাম সরদার',
+    category: 'Drama',
+    startTime: '20:30',
+    endTime: '21:00',
+    days: [0, 1, 2, 3, 4],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-roop-kotha',
+    channelId: 'maasranga-tv',
+    title: 'রূপ কথা',
+    category: 'Entertainment',
+    startTime: '20:30',
+    endTime: '21:00',
+    days: [5],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-boro-bhai',
+    channelId: 'maasranga-tv',
+    title: 'ড্রামা সিরিজ: বড়ো ভাই',
+    category: 'Drama',
+    startTime: '21:00',
+    endTime: '22:00',
+    days: [0, 1, 2, 3, 4],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-star-night',
+    channelId: 'maasranga-tv',
+    title: 'সেলিব্রেটি টক শো: স্টার নাইট',
+    category: 'Talk Show',
+    startTime: '21:00',
+    endTime: '22:00',
+    days: [5],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-behind-the-fame',
+    channelId: 'maasranga-tv',
+    title: 'সেলিব্রেটি পডকাস্ট: বিহাইন্ড দ্যা ফেম উইথ আরআরকে',
+    category: 'Talk Show',
+    startTime: '21:00',
+    endTime: '22:00',
+    days: [6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-night-news',
+    channelId: 'maasranga-tv',
+    title: 'রাতের মাছরাঙা সংবাদ',
+    category: 'News',
+    startTime: '22:00',
+    endTime: '22:30',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-boithok-khana',
+    channelId: 'maasranga-tv',
+    title: 'বৈঠক খানা',
+    category: 'Talk Show',
+    startTime: '22:30',
+    endTime: '23:30',
+    days: [0],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-drama-repeat',
+    channelId: 'maasranga-tv',
+    title: 'একক নাটক (পুনঃপ্রচার)',
+    category: 'Drama',
+    startTime: '22:30',
+    endTime: '23:30',
+    days: [1, 2, 3, 4],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-weekly-drama',
+    channelId: 'maasranga-tv',
+    title: 'সাপ্তাহিক নাটক',
+    category: 'Drama',
+    startTime: '22:30',
+    endTime: '23:30',
+    days: [5],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-prasongik',
+    channelId: 'maasranga-tv',
+    title: 'টক শো: প্রাসঙ্গিক',
+    category: 'Talk Show',
+    startTime: '22:30',
+    endTime: '23:30',
+    days: [6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-business-report',
+    channelId: 'maasranga-tv',
+    title: 'বিজনেস রিপোর্ট',
+    category: 'Business',
+    startTime: '23:30',
+    endTime: '23:59',
+    days: [0, 1, 2, 3, 4],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
+    sourceType: 'official',
+    verificationStatus: 'verified',
+    notes: '',
+  },
+  {
+    id: 'maasranga-tomay-gaan-shonabo',
+    channelId: 'maasranga-tv',
+    title: 'তোমায় গান শোনাবো',
     category: 'Music',
-    startTime: '2026-12-08T22:00:00+06:00',
-    endTime: '2026-12-08T23:05:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
+    startTime: '23:30',
+    endTime: '23:59',
+    days: [5],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
     verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
+    notes: '',
   },
   {
-    id: 'btv-2026-12-08-2305-banchao-dhoritri-banchuk-pran',
-    channelId: 'btv',
-    title: 'পরিবেশ ও জলবায়ু বিষয়ক অনুষ্ঠান: বাঁচাও ধরিত্রী বাঁচুক প্রাণ',
-    category: 'Documentary',
-    startTime: '2026-12-08T23:05:00+06:00',
-    endTime: '2026-12-08T23:30:00+06:00',
-    date: '2026-12-08',
-    sourceUrl: BTV_SOURCE_URL,
+    id: 'maasranga-unmochon',
+    channelId: 'maasranga-tv',
+    title: 'উন্মোচন',
+    category: 'Talk Show',
+    startTime: '23:30',
+    endTime: '23:59',
+    days: [6],
+    sourceUrl: 'https://maasranga.tv/full-width/program-time-schedule/',
     sourceType: 'official',
     verificationStatus: 'verified',
-    verifiedAt: '2026-12-08',
-    lastVerifiedAt: '2026-12-08',
+    notes: '',
+  },
+  {
+    id: 'rtv-sat-aj-potrikay',
+    channelId: 'rtv',
+    title: 'আজ পত্রিকায়',
+    category: 'News',
+    startTime: '09:04',
+    endTime: '09:45',
+    days: [6],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sat-r-studio',
+    channelId: 'rtv',
+    title: 'R-Syudio',
+    category: 'Entertainment',
+    startTime: '17:00',
+    endTime: '17:45',
+    days: [6],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sat-asia-weekly',
+    channelId: 'rtv',
+    title: 'Asia-Weekly',
+    category: 'News',
+    startTime: '18:04',
+    endTime: '18:45',
+    days: [6],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sat-dawater-ranna',
+    channelId: 'rtv',
+    title: 'দাওয়াতের রান্না',
+    category: 'Cooking',
+    startTime: '19:35',
+    endTime: '20:10',
+    days: [6],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sat-boka-poribar',
+    channelId: 'rtv',
+    title: 'বোকা পরিবার',
+    category: 'Drama',
+    startTime: '21:20',
+    endTime: '21:55',
+    days: [6],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sat-cheater-gentleman',
+    channelId: 'rtv',
+    title: 'Cheater And Gentleman',
+    category: 'Drama',
+    startTime: '22:00',
+    endTime: '22:45',
+    days: [6],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sat-road-democracy',
+    channelId: 'rtv',
+    title: 'Road to Democracy',
+    category: 'Talk Show',
+    startTime: '23:23',
+    endTime: '23:59',
+    days: [6],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sun-aj-potrikay',
+    channelId: 'rtv',
+    title: 'আজ পত্রিকায়',
+    category: 'News',
+    startTime: '09:06',
+    endTime: '09:45',
+    days: [0],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sun-sisimpur',
+    channelId: 'rtv',
+    title: 'সিসিমপুর সিজন ১৫',
+    category: 'Kids',
+    startTime: '17:00',
+    endTime: '17:45',
+    days: [0],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sun-proshno-korun',
+    channelId: 'rtv',
+    title: 'প্রশ্ন করুন',
+    category: 'Talk Show',
+    startTime: '18:00',
+    endTime: '18:45',
+    days: [0],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sun-dawater-ranna',
+    channelId: 'rtv',
+    title: 'দাওয়াতের রান্না',
+    category: 'Cooking',
+    startTime: '19:30',
+    endTime: '20:10',
+    days: [0],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sun-boka-poribar',
+    channelId: 'rtv',
+    title: 'বোকা পরিবার',
+    category: 'Drama',
+    startTime: '21:20',
+    endTime: '21:55',
+    days: [0],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sun-cheater-gentleman',
+    channelId: 'rtv',
+    title: 'Cheater And Gentleman',
+    category: 'Drama',
+    startTime: '22:00',
+    endTime: '22:45',
+    days: [0],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-sun-road-democracy',
+    channelId: 'rtv',
+    title: 'Road to Democracy',
+    category: 'Talk Show',
+    startTime: '23:24',
+    endTime: '23:59',
+    days: [0],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-mon-aj-potrikay',
+    channelId: 'rtv',
+    title: 'আজ পত্রিকায়',
+    category: 'News',
+    startTime: '09:08',
+    endTime: '09:45',
+    days: [1],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-mon-sisimpur',
+    channelId: 'rtv',
+    title: 'সিসিমপুর সিজন ১৫',
+    category: 'Kids',
+    startTime: '17:02',
+    endTime: '17:45',
+    days: [1],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-mon-proshno-korun',
+    channelId: 'rtv',
+    title: 'প্রশ্ন করুন',
+    category: 'Talk Show',
+    startTime: '18:05',
+    endTime: '18:45',
+    days: [1],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-mon-r-investigation',
+    channelId: 'rtv',
+    title: 'R-Investigation',
+    category: 'Documentary',
+    startTime: '19:30',
+    endTime: '20:10',
+    days: [1],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-mon-golmal',
+    channelId: 'rtv',
+    title: 'গোলমাল',
+    category: 'Drama',
+    startTime: '21:20',
+    endTime: '21:55',
+    days: [1],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-mon-cheater-gentleman',
+    channelId: 'rtv',
+    title: 'Cheater And Gentleman',
+    category: 'Drama',
+    startTime: '22:00',
+    endTime: '22:45',
+    days: [1],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-mon-kemon-bangladesh',
+    channelId: 'rtv',
+    title: 'কেমন বাংলাদেশ চাই',
+    category: 'Talk Show',
+    startTime: '23:25',
+    endTime: '23:59',
+    days: [1],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-tue-aj-potrikay',
+    channelId: 'rtv',
+    title: 'আজ পত্রিকায়',
+    category: 'News',
+    startTime: '09:07',
+    endTime: '09:45',
+    days: [2],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-tue-hat-bariye-dilam',
+    channelId: 'rtv',
+    title: 'হাত বাড়িয়ে দিলাম',
+    category: 'Social',
+    startTime: '17:30',
+    endTime: '17:55',
+    days: [2],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-tue-china-hour',
+    channelId: 'rtv',
+    title: 'China Hour Session 03',
+    category: 'Documentary',
+    startTime: '18:00',
+    endTime: '18:45',
+    days: [2],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-tue-xpert-chefs',
+    channelId: 'rtv',
+    title: 'Xpert Chefs Studio',
+    category: 'Cooking',
+    startTime: '19:32',
+    endTime: '20:10',
+    days: [2],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-tue-golmal',
+    channelId: 'rtv',
+    title: 'গোলমাল',
+    category: 'Drama',
+    startTime: '21:20',
+    endTime: '21:55',
+    days: [2],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-tue-usb',
+    channelId: 'rtv',
+    title: 'USB',
+    category: 'Drama',
+    startTime: '22:00',
+    endTime: '22:45',
+    days: [2],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-tue-gonotronter-songlap',
+    channelId: 'rtv',
+    title: 'গণতন্ত্রের সংলাপ',
+    category: 'Talk Show',
+    startTime: '23:25',
+    endTime: '23:59',
+    days: [2],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-wed-aj-potrikay',
+    channelId: 'rtv',
+    title: 'আজ পত্রিকায়',
+    category: 'News',
+    startTime: '09:05',
+    endTime: '09:45',
+    days: [3],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-wed-okkhorer-golpo',
+    channelId: 'rtv',
+    title: 'অক্ষরের গল্প',
+    category: 'Education',
+    startTime: '17:05',
+    endTime: '17:50',
+    days: [3],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-wed-china-focus',
+    channelId: 'rtv',
+    title: 'China-Focus',
+    category: 'Documentary',
+    startTime: '18:06',
+    endTime: '18:45',
+    days: [3],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-wed-ai-raat',
+    channelId: 'rtv',
+    title: 'এই রাত তোমার আমার',
+    category: 'Entertainment',
+    startTime: '19:30',
+    endTime: '20:10',
+    days: [3],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-wed-golmal',
+    channelId: 'rtv',
+    title: 'গোলমাল',
+    category: 'Drama',
+    startTime: '21:20',
+    endTime: '21:55',
+    days: [3],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-wed-usb',
+    channelId: 'rtv',
+    title: 'USB',
+    category: 'Drama',
+    startTime: '22:00',
+    endTime: '22:45',
+    days: [3],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-wed-goll-table',
+    channelId: 'rtv',
+    title: 'গোল টেবিল',
+    category: 'Talk Show',
+    startTime: '23:25',
+    endTime: '23:59',
+    days: [3],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-thu-aj-potrikay',
+    channelId: 'rtv',
+    title: 'আজ পত্রিকায়',
+    category: 'News',
+    startTime: '09:00',
+    endTime: '09:45',
+    days: [4],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-thu-krishi-o-krishti',
+    channelId: 'rtv',
+    title: 'কৃষি ও কৃষ্টি',
+    category: 'Education',
+    startTime: '17:30',
+    endTime: '17:55',
+    days: [4],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-thu-china-bulletin',
+    channelId: 'rtv',
+    title: 'China Bulletin',
+    category: 'News',
+    startTime: '18:00',
+    endTime: '18:45',
+    days: [4],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-thu-ai-raat',
+    channelId: 'rtv',
+    title: 'এই রাত তোমার আমার',
+    category: 'Entertainment',
+    startTime: '19:30',
+    endTime: '20:10',
+    days: [4],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-thu-golmal',
+    channelId: 'rtv',
+    title: 'গোলমাল',
+    category: 'Drama',
+    startTime: '21:20',
+    endTime: '21:55',
+    days: [4],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-thu-usb',
+    channelId: 'rtv',
+    title: 'USB',
+    category: 'Drama',
+    startTime: '22:00',
+    endTime: '22:45',
+    days: [4],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-thu-music-station',
+    channelId: 'rtv',
+    title: 'Music Station',
+    category: 'Music',
+    startTime: '23:25',
+    endTime: '23:59',
+    days: [4],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-fri-aj-potrikay',
+    channelId: 'rtv',
+    title: 'আজ পত্রিকায়',
+    category: 'News',
+    startTime: '09:05',
+    endTime: '09:45',
+    days: [5],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-fri-shustho-chokh',
+    channelId: 'rtv',
+    title: 'সুস্থ চোখ',
+    category: 'Health',
+    startTime: '11:04',
+    endTime: '11:25',
+    days: [5],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-fri-shustho-thakun',
+    channelId: 'rtv',
+    title: 'সুস্থ থাকুন',
+    category: 'Health',
+    startTime: '11:30',
+    endTime: '12:05',
+    days: [5],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-fri-english-for-you',
+    channelId: 'rtv',
+    title: 'English For You',
+    category: 'Education',
+    startTime: '12:12',
+    endTime: '12:45',
+    days: [5],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-fri-shanti-molom',
+    channelId: 'rtv',
+    title: 'শান্তি মলম ১০ টাকা',
+    category: 'Drama',
+    startTime: '21:20',
+    endTime: '21:55',
+    days: [5],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-fri-cheater-gentleman',
+    channelId: 'rtv',
+    title: 'Cheater And Gentleman',
+    category: 'Drama',
+    startTime: '21:56',
+    endTime: '22:40',
+    days: [5],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'rtv-fri-ai-muhurte-bangladesh',
+    channelId: 'rtv',
+    title: 'এই মুহূর্তে বাংলাদেশ',
+    category: 'Talk Show',
+    startTime: '23:25',
+    endTime: '23:59',
+    days: [5],
+    sourceUrl: 'https://rtvbd.tv/schedule.php',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official start time; end time is estimated.',
+  },
+  {
+    id: 'atn-bangla-0700-news',
+    channelId: 'atn-bangla',
+    title: 'এটিএন বাংলার সকাল ৭টার সংবাদ',
+    category: 'News',
+    startTime: '07:00',
+    endTime: '07:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://atnbangla.tv/',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official video archive confirms the bulletin name/time; 20-minute end time is estimated.',
+  },
+  {
+    id: 'atn-bangla-1000-news',
+    channelId: 'atn-bangla',
+    title: 'এটিএন বাংলার সকাল ১০টার সংবাদ',
+    category: 'News',
+    startTime: '10:00',
+    endTime: '10:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://atnbangla.tv/',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official video archive confirms the bulletin name/time; 20-minute end time is estimated.',
+  },
+  {
+    id: 'atn-bangla-1200-news',
+    channelId: 'atn-bangla',
+    title: 'এটিএন বাংলার দুপুর ১২টার সংবাদ',
+    category: 'News',
+    startTime: '12:00',
+    endTime: '12:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://atnbangla.tv/',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official video archive confirms the bulletin name/time; 20-minute end time is estimated.',
+  },
+  {
+    id: 'atn-bangla-1400-news',
+    channelId: 'atn-bangla',
+    title: 'এটিএন বাংলার দুপুর ২টার সংবাদ',
+    category: 'News',
+    startTime: '14:00',
+    endTime: '14:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://atnbangla.tv/',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official video archive confirms the bulletin name/time; 20-minute end time is estimated.',
+  },
+  {
+    id: 'atn-bangla-1600-news',
+    channelId: 'atn-bangla',
+    title: 'এটিএন বাংলার বিকেল ৪টার সংবাদ',
+    category: 'News',
+    startTime: '16:00',
+    endTime: '16:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://atnbangla.tv/',
+    sourceType: 'official',
+    verificationStatus: 'estimated',
+    notes: 'Official video archive confirms the bulletin name/time; 20-minute end time is estimated.',
+  },
+  {
+    id: 'btv-0800-morning-news',
+    channelId: 'btv',
+    title: 'সকালের সংবাদ',
+    category: 'News',
+    startTime: '08:00',
+    endTime: '08:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-1000-the-news',
+    channelId: 'btv',
+    title: 'The News',
+    category: 'News',
+    startTime: '10:00',
+    endTime: '10:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-1200-midday-news',
+    channelId: 'btv',
+    title: 'মধ্যাহ্নের সংবাদ',
+    category: 'News',
+    startTime: '12:00',
+    endTime: '12:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-1400-afternoon-news',
+    channelId: 'btv',
+    title: 'দুপুর ২টার সংবাদ',
+    category: 'News',
+    startTime: '14:00',
+    endTime: '14:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-1700-the-news',
+    channelId: 'btv',
+    title: 'The News',
+    category: 'News',
+    startTime: '17:00',
+    endTime: '17:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-1800-desh-jonopod-khobor',
+    channelId: 'btv',
+    title: 'দেশ জনপদ খবর',
+    category: 'News',
+    startTime: '18:00',
+    endTime: '18:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-2000-news',
+    channelId: 'btv',
+    title: 'আটটার সংবাদ',
+    category: 'News',
+    startTime: '20:00',
+    endTime: '20:50',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-2200-the-news',
+    channelId: 'btv',
+    title: 'The News',
+    category: 'News',
+    startTime: '22:00',
+    endTime: '22:20',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'btv-2330-night-news',
+    channelId: 'btv',
+    title: 'রাতের সংবাদ',
+    category: 'News',
+    startTime: '23:30',
+    endTime: '23:50',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://btv.gov.bd/pages/static-pages/6922dccf933eb65569e122f2',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Official BTV timetable page is dated 31 Dec 2020; current slot is not confirmed. End time estimated.',
+  },
+  {
+    id: 'ntv-morning-news',
+    channelId: 'ntv',
+    title: 'সকালের খবর',
+    category: 'News',
+    startTime: '08:00',
+    endTime: '08:25',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
+  },
+  {
+    id: 'ntv-midday-news',
+    channelId: 'ntv',
+    title: 'মধ্যাহ্নের খবর',
+    category: 'News',
+    startTime: '12:00',
+    endTime: '12:25',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
+  },
+  {
+    id: 'ntv-noon-news',
+    channelId: 'ntv',
+    title: 'দুপুরের খবর',
+    category: 'News',
+    startTime: '14:00',
+    endTime: '14:25',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
+  },
+  {
+    id: 'ntv-desher-khobor',
+    channelId: 'ntv',
+    title: 'দেশের খবর',
+    category: 'News',
+    startTime: '17:00',
+    endTime: '17:25',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
+  },
+  {
+    id: 'ntv-evening-news',
+    channelId: 'ntv',
+    title: 'ইভনিং নিউজ',
+    category: 'News',
+    startTime: '18:00',
+    endTime: '18:25',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
+  },
+  {
+    id: 'ntv-evening-bangla-news',
+    channelId: 'ntv',
+    title: 'সন্ধ্যার খবর',
+    category: 'News',
+    startTime: '19:00',
+    endTime: '19:25',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
+  },
+  {
+    id: 'ntv-night-news',
+    channelId: 'ntv',
+    title: 'রাতের খবর',
+    category: 'News',
+    startTime: '22:00',
+    endTime: '22:25',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
+  },
+  {
+    id: 'ntv-midnight-news',
+    channelId: 'ntv',
+    title: 'মধ্যরাতের খবর',
+    category: 'News',
+    startTime: '23:30',
+    endTime: '23:55',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    sourceUrl: 'https://www.ntvbd.com/video/ntv-news',
+    sourceType: 'official_archive',
+    verificationStatus: 'estimated',
+    notes: 'Recurring bulletin title appears in NTV daily video archive; broadcast time and duration estimated.',
   },
 ]
 
 export const hasTvScheduleData = tvProgrammes.length > 0
 
-export const getTvGuideDate = (value = new Date()) => {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TV_GUIDE_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(value)
+const DAY_SHORT_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]))
-  return `${values.year}-${values.month}-${values.day}`
+export const getTvGuideDayIndex = (value = new Date()) => {
+  const weekday = new Intl.DateTimeFormat('en-US', {
+    timeZone: TV_GUIDE_TIME_ZONE,
+    weekday: 'short',
+  }).format(value)
+  const index = DAY_SHORT_NAMES.indexOf(weekday)
+  return index === -1 ? 0 : index
 }
 
-export const getTvGuideTime = (value = new Date()) =>
+export const getTvGuideMinuteOfDay = (value = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TV_GUIDE_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(value)
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]))
+  return Number(values.hour) * 60 + Number(values.minute)
+}
+
+export const formatTvGuideTime = (value = new Date()) =>
   new Intl.DateTimeFormat('en-US', {
     timeZone: TV_GUIDE_TIME_ZONE,
     hour: 'numeric',
@@ -295,26 +1564,16 @@ export const getTvGuideTime = (value = new Date()) =>
     hour12: true,
   }).format(value)
 
-export const formatTvGuideDate = (isoDate) => {
-  const date = new Date(`${isoDate}T00:00:00+06:00`)
-  return new Intl.DateTimeFormat('en-GB', {
+export const getTvGuideTime = formatTvGuideTime
+
+export const formatTvGuideDate = (value = new Date()) =>
+  new Intl.DateTimeFormat('en-GB', {
     timeZone: TV_GUIDE_TIME_ZONE,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(date)
-}
-
-export const formatTvGuideShortDate = (isoDate) => {
-  const date = new Date(`${isoDate}T00:00:00+06:00`)
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: TV_GUIDE_TIME_ZONE,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(date)
-}
+  }).format(value)
 
 export const formatTvGuideClock = (value = new Date()) =>
   new Intl.DateTimeFormat('en-US', {
@@ -325,99 +1584,113 @@ export const formatTvGuideClock = (value = new Date()) =>
     hour12: true,
   }).format(value)
 
-export const formatProgrammeTime = (isoTimestamp) =>
-  new Intl.DateTimeFormat('en-US', {
-    timeZone: TV_GUIDE_TIME_ZONE,
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  }).format(new Date(isoTimestamp))
+export const parseProgrammeMinutes = (time) => {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(time ?? ''))
+  if (!match) return Number.NaN
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
+  if (hours > 23 || minutes > 59) return Number.NaN
+  return hours * 60 + minutes
+}
 
-export const getProgrammeStatus = (programme, now = new Date()) => {
-  const start = new Date(programme.startTime).getTime()
-  const end = new Date(programme.endTime).getTime()
-  const current = now.getTime()
+export const formatProgrammeTime = (time) => {
+  const totalMinutes = parseProgrammeMinutes(time)
+  if (Number.isNaN(totalMinutes)) return ''
 
-  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) {
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  const suffix = hours >= 12 ? 'PM' : 'AM'
+  const hour12 = hours % 12 || 12
+  return `${hour12}:${String(minutes).padStart(2, '0')} ${suffix}`
+}
+
+export const isOvernightProgramme = (programme) => {
+  const start = parseProgrammeMinutes(programme.startTime)
+  const end = parseProgrammeMinutes(programme.endTime)
+  return (
+    !Number.isNaN(start) && !Number.isNaN(end) && end <= start
+  )
+}
+
+export const getTvProgrammesForDay = (dayIndex) =>
+  tvProgrammes
+    .filter(
+      (programme) =>
+        Array.isArray(programme.days) && programme.days.includes(dayIndex),
+    )
+    .sort((a, b) => {
+      const difference =
+        parseProgrammeMinutes(a.startTime) - parseProgrammeMinutes(b.startTime)
+      return difference || a.title.localeCompare(b.title)
+    })
+
+export const getTvGuideWeekdays = () =>
+  TV_GUIDE_WEEKDAYS.map((day) => ({
+    ...day,
+    hasSchedules: getTvProgrammesForDay(day.value).length > 0,
+  }))
+
+/**
+ * Status is relative to the selected weekday. For today's weekday the
+ * Asia/Dhaka clock decides upcoming, live or ended. Other weekdays are shown
+ * as scheduled, except for an overnight slot that started yesterday and is
+ * still running.
+ */
+export const getProgrammeStatus = (programme, dayIndex, now = new Date()) => {
+  const start = parseProgrammeMinutes(programme.startTime)
+  const endValue = parseProgrammeMinutes(programme.endTime)
+
+  if (Number.isNaN(start) || Number.isNaN(endValue)) {
     return { state: 'unknown', progress: 0, remainingMinutes: 0 }
   }
 
-  if (current < start) {
+  const crossesMidnight = endValue <= start
+  const duration = (crossesMidnight ? endValue + 1440 : endValue) - start
+
+  if (duration <= 0) {
+    return { state: 'unknown', progress: 0, remainingMinutes: 0 }
+  }
+
+  const currentDay = getTvGuideDayIndex(now)
+  const currentMinute = getTvGuideMinuteOfDay(now)
+
+  if (dayIndex !== currentDay) {
+    const isPreviousDay = dayIndex === (currentDay + 6) % 7
+
+    if (isPreviousDay && crossesMidnight) {
+      if (currentMinute < endValue) {
+        const elapsed = 1440 - start + currentMinute
+        return {
+          state: 'live',
+          progress: Math.min(100, Math.max(0, (elapsed / duration) * 100)),
+          remainingMinutes: Math.max(0, Math.round(endValue - currentMinute)),
+        }
+      }
+
+      return { state: 'ended', progress: 100, remainingMinutes: 0 }
+    }
+
+    return { state: 'scheduled', progress: 0, remainingMinutes: 0 }
+  }
+
+  if (currentMinute < start) {
     return {
       state: 'upcoming',
       progress: 0,
-      remainingMinutes: Math.max(0, Math.round((start - current) / 60000)),
+      remainingMinutes: Math.max(0, Math.round(start - currentMinute)),
     }
   }
 
-  if (current >= end) {
+  const absoluteEnd = start + duration
+
+  if (currentMinute >= absoluteEnd) {
     return { state: 'ended', progress: 100, remainingMinutes: 0 }
   }
 
-  const duration = end - start
-  const elapsed = current - start
+  const elapsed = currentMinute - start
   return {
     state: 'live',
     progress: Math.min(100, Math.max(0, (elapsed / duration) * 100)),
-    remainingMinutes: Math.max(0, Math.round((end - current) / 60000)),
+    remainingMinutes: Math.max(0, Math.round(absoluteEnd - currentMinute)),
   }
-}
-
-export const getTvProgrammesForDate = (isoDate) =>
-  tvProgrammes
-    .filter((programme) => programme.date === isoDate)
-    .sort(
-      (a, b) =>
-        new Date(a.startTime).getTime() - new Date(b.startTime).getTime(),
-    )
-
-export const getTvGuideDates = (baseDate = getTvGuideDate()) => {
-  const dates = []
-  const start = new Date(`${baseDate}T00:00:00+06:00`)
-
-  for (let offset = -1; offset <= 3; offset += 1) {
-    const date = new Date(start)
-    date.setUTCDate(start.getUTCDate() + offset)
-    const isoDate = getTvGuideDate(date)
-    const hasSchedules = getTvProgrammesForDate(isoDate).length > 0
-    const isToday = isoDate === baseDate
-    const isTomorrow =
-      isoDate ===
-      getTvGuideDate(new Date(start.getTime() + 24 * 60 * 60 * 1000))
-
-    // Only expose yesterday when real historical schedules exist.
-    if (offset === -1 && !hasSchedules) continue
-
-    const weekday = new Intl.DateTimeFormat('en-GB', {
-      timeZone: TV_GUIDE_TIME_ZONE,
-      weekday: 'short',
-    }).format(new Date(`${isoDate}T00:00:00+06:00`))
-    const dayMonth = new Intl.DateTimeFormat('en-GB', {
-      timeZone: TV_GUIDE_TIME_ZONE,
-      day: 'numeric',
-      month: 'short',
-    }).format(new Date(`${isoDate}T00:00:00+06:00`))
-
-    const isRelative = isToday || isTomorrow || offset === -1
-
-    dates.push({
-      isoDate,
-      label: isToday
-        ? 'Today'
-        : isTomorrow
-          ? 'Tomorrow'
-          : offset === -1
-            ? 'Yesterday'
-            : weekday,
-      weekday,
-      dayMonth,
-      // Keep the weekday visible even when the first line is a relative label.
-      secondary: isRelative ? `${weekday} ${dayMonth}` : dayMonth,
-      isRelative,
-      isToday,
-      hasSchedules,
-    })
-  }
-
-  return dates
 }
