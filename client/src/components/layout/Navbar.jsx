@@ -227,7 +227,7 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-paper">
-        <div className="shell flex h-[70px] items-center justify-between gap-4">
+        <div className="shell flex h-[60px] sm:h-[70px] items-center justify-between gap-4">
           <Brand />
 
           <nav

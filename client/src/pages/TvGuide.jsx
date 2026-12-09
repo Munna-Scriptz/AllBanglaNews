@@ -139,9 +139,8 @@ function ScheduleRow({
 
   return (
     <article
-      className={`grid gap-3 rounded-[10px] border px-4 py-3.5 sm:grid-cols-[132px_minmax(0,1fr)] sm:items-start sm:gap-4 ${
-        isLive ? 'border-ink/15 bg-surface shadow-card' : 'border-line bg-surface/70'
-      }`}
+      className={`grid gap-3 rounded-[10px] border px-4 py-3.5 sm:grid-cols-[132px_minmax(0,1fr)] sm:items-start sm:gap-4 ${isLive ? 'border-ink/15 bg-surface shadow-card' : 'border-line bg-surface/70'
+        }`}
     >
       <div className="flex items-start justify-between gap-3 sm:block">
         <div>
@@ -474,7 +473,7 @@ export default function TvGuide() {
   return (
     <>
       <header className="border-b border-line bg-surface">
-        <div className="shell py-6 md:py-10">
+        <div className="shell py-3 md:py-10">
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-muted">
               <li>
@@ -489,7 +488,7 @@ export default function TvGuide() {
             </ol>
           </nav>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
+          <div className="mt-3 sm:mt-6 grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
             <div>
               <p className="eyebrow">
                 <span className="eyebrow-dot" aria-hidden="true" />
@@ -498,40 +497,54 @@ export default function TvGuide() {
               <h1 className="mt-3 max-w-4xl text-[32px] font-semibold leading-[1.08] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[48px]">
                 TV Guide Tonight – What&apos;s On TV in Bangladesh
               </h1>
-              <p className="mt-4 max-w-3xl text-[13.5px] leading-[1.8] text-ink-soft/90 md:text-[14.5px] md:leading-7">
+              <p className="mt-4 max-w-3xl text-[13.5px] leading-[1.5] text-ink-soft/90 md:text-[14.5px] md:leading-7">
                 Explore today&apos;s television schedules across Bangladesh. Discover
                 what&apos;s airing now, tonight&apos;s programmes, and upcoming shows
                 across popular Bangladeshi TV channels.
               </p>
             </div>
 
-            <div className="rounded-[10px] border border-line bg-paper p-4 sm:p-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-                Bangladesh time
-              </p>
-              <p className="mt-2 text-[28px] font-semibold tabular-nums tracking-[-0.04em] text-ink">
-                {isClient ? formatTvGuideClock(now) : '—:—:—'}
-              </p>
-              <p className="mt-1 text-[12px] leading-5 text-ink-soft">
-                {isClient ? formatTvGuideDate(now) : 'Today in Bangladesh'}{' '}
-                ({TV_GUIDE_TIME_ZONE})
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2 text-[10.5px]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-soft">
-                  <CalendarDays className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-                  {isTodaySelected ? "Today's TV schedule" : `${selectedWeekday.name} schedule`}
+
+            <div className="relative overflow-hidden rounded-xl border border-line bg-paper p-3 sm:p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.06em] text-muted sm:text-[9px] sm:tracking-[0.17em]">
+                  Bangladesh Standard Time
+                </p>
+
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-emerald-600">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  Live
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-muted">
-                  <Clock3 className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-                  {isClient ? `${getTvGuideTime(now)} now` : 'Bangladesh time'}
+              </div>
+
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <p className="text-[30px] font-semibold leading-none tracking-[-0.055em] text-ink tabular-nums sm:text-[32px]">
+                  {isClient ? formatTvGuideClock(now) : '—:—:—'}
+                </p>
+              </div>
+
+              <p className="mt-1.5 text-[10px] font-medium text-ink-soft sm:text-[10px]">
+                {isClient ? formatTvGuideDate(now) : 'Today in Bangladesh'}
+              </p>
+
+              <div className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-2.5 sm:mt-3 sm:pt-2.5">
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-[9px] font-medium text-ink-soft">
+                  <CalendarDays className="h-3 w-3 text-muted" strokeWidth={1.8} aria-hidden="true" />
+                  {isTodaySelected ? "Today's schedule" : `${selectedWeekday.name} schedule`}
+                </span>
+
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-[9px] font-medium text-ink-soft">
+                  <Clock3 className="h-3 w-3 text-muted" strokeWidth={1.8} aria-hidden="true" />
+                  {isClient ? `${getTvGuideTime(now)} now` : 'Local time'}
                 </span>
               </div>
             </div>
+
           </div>
         </div>
       </header>
 
-      <section className="border-b border-line bg-paper py-5 md:py-6" aria-labelledby="tv-guide-controls-heading">
+      <section className="border-b border-line bg-paper py-3 md:py-6" aria-labelledby="tv-guide-controls-heading">
         <div className="shell">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -542,53 +555,52 @@ export default function TvGuide() {
           </div>
 
           <div
-            className="mt-4 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+            className="mt-2 sm:mt-4 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
             role="group"
             aria-label="Select weekday"
           >
             {isClient
               ? weekdayOptions.map((option) => {
-                  const active = option.value === selectedDay
-                  const isToday = option.value === currentDay
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => setSelectedDay(option.value)}
-                      className={`min-w-[96px] rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
-                        active
-                          ? 'border-ink bg-ink text-white'
-                          : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
+                const active = option.value === selectedDay
+                const isToday = option.value === currentDay
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setSelectedDay(option.value)}
+                    className={`min-w-[96px] rounded-[10px] border px-3 py-2.5 text-left transition-colors ${active
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
                       }`}
-                      aria-pressed={active}
-                      aria-label={`${option.name}${isToday ? ' (today)' : ''} schedule`}
-                    >
-                      <span className={`block text-[9px] font-semibold uppercase tracking-[0.14em] ${active ? 'text-white/70' : 'text-muted'}`}>
-                        {isToday ? 'Today' : option.short}
-                      </span>
-                      <span className="mt-1 block text-[12px] font-semibold tracking-[-0.01em]">
-                        {option.name}
-                      </span>
-                    </button>
-                  )
-                })
-              : Array.from({ length: 7 }, (_, slot) => (
-                  <div
-                    key={slot}
-                    aria-hidden="true"
-                    className="min-w-[96px] rounded-[10px] border border-line bg-surface px-3 py-2.5"
+                    aria-pressed={active}
+                    aria-label={`${option.name}${isToday ? ' (today)' : ''} schedule`}
                   >
-                    <span className="block h-[10px] w-10 rounded-sm bg-tint" />
-                    <span className="mt-2 block h-[13px] w-14 rounded-sm bg-tint" />
-                  </div>
-                ))}
+                    <span className={`block text-[9px] font-semibold uppercase tracking-[0.14em] ${active ? 'text-white/70' : 'text-muted'}`}>
+                      {isToday ? 'Today' : option.short}
+                    </span>
+                    <span className="mt-1 block text-[12px] font-semibold tracking-[-0.01em]">
+                      {option.name}
+                    </span>
+                  </button>
+                )
+              })
+              : Array.from({ length: 7 }, (_, slot) => (
+                <div
+                  key={slot}
+                  aria-hidden="true"
+                  className="min-w-[96px] rounded-[10px] border border-line bg-surface px-3 py-2.5"
+                >
+                  <span className="block h-[10px] w-10 rounded-sm bg-tint" />
+                  <span className="mt-2 block h-[13px] w-14 rounded-sm bg-tint" />
+                </div>
+              ))}
           </div>
 
           <div
             className={
               categories.length > 1
-                ? 'mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px] xl:grid-cols-[minmax(0,1fr)_240px_220px]'
-                : 'mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]'
+                ? 'mt-2 sm:mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px] xl:grid-cols-[minmax(0,1fr)_240px_220px]'
+                : 'mt-2 sm:mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]'
             }
           >
             <label className="block">
@@ -629,39 +641,60 @@ export default function TvGuide() {
               </select>
             </label>
 
-            {categories.length > 1 && (
-              <label className="block">
-                <span className="sr-only">Filter by category</span>
-                <select
-                  value={category}
-                  onChange={(event) => setCategory(event.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-[13px] text-ink focus:border-ink focus:outline-none"
-                >
-                  {categories.map((item) => (
-                    <option key={item} value={item}>{item}</option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <div className='sm:block hidden'>
+              {categories.length > 1 && (
+                <label className="block">
+                  <span className="sr-only">Filter by category</span>
+                  <select
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                    className="h-11 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-[13px] text-ink focus:border-ink focus:outline-none"
+                  >
+                    {categories.map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
           </div>
 
           {categories.length > 1 && (
-            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Category filters">
+            <div
+              className="mt-2 md:mt-3 flex snap-x snap-mandatory gap-1.5 overflow-x-auto pb-1 scrollbar-none sm:gap-2"
+              role="group"
+              aria-label="Category filters"
+            >
               {categories.map((item) => {
                 const active = item === category
+
                 return (
                   <button
                     key={item}
                     type="button"
                     onClick={() => setCategory(item)}
-                    className={`rounded-full border px-3.5 py-2 text-[11px] font-medium transition-colors ${
-                      active
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-line-strong bg-surface text-ink-soft hover:border-ink hover:text-ink'
-                    }`}
+                    className={`group flex shrink-0 snap-start items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 sm:py-2 ${active
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-line bg-surface text-ink hover:border-line-strong'
+                      }`}
                     aria-pressed={active}
                   >
-                    {item}
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold sm:h-7 sm:w-7 sm:text-[11px] ${active
+                        ? 'bg-white/10 text-white'
+                        : 'bg-tint text-ink-soft'
+                        }`}
+                    >
+                      {item.slice(0, 1)}
+                    </span>
+
+                    <span className="whitespace-nowrap text-[10px] font-medium sm:text-[11px]">
+                      {item}
+                    </span>
+
+                    {active && (
+                      <span className="ml-0.5 h-1 w-1 shrink-0 rounded-full bg-white/70" />
+                    )}
                   </button>
                 )
               })}
@@ -670,18 +703,13 @@ export default function TvGuide() {
         </div>
       </section>
 
-      <section className="border-b border-line bg-surface py-8 md:py-10" aria-labelledby="tv-now-heading">
+      <section className="border-b border-line bg-surface py-3 md:py-10" aria-labelledby="tv-now-heading">
         <div className="shell">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="tv-now-heading" className="text-[22px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[26px]">
                 On air now
               </h2>
-              <p className="mt-1.5 max-w-2xl text-[12px] leading-5 text-muted">
-                Programmes currently airing in Bangladesh, calculated from
-                today&apos;s recurring weekday slots and the Asia/Dhaka clock.
-                On-air status is not shown for other weekdays.
-              </p>
             </div>
             <p className="text-[11px] font-medium text-muted">
               {nowPlaying.length} on air
@@ -738,11 +766,6 @@ export default function TvGuide() {
                   ? "Today's TV Guide"
                   : `${selectedWeekday.name}'s TV Guide`}
               </h2>
-              <p className="mt-1.5 max-w-3xl text-[11.5px] leading-5 text-muted">
-                A fixed weekly schedule. Times repeat every week in Asia/Dhaka;
-                entries marked Estimated use a confirmed programme name with an
-                estimated start or end time.
-              </p>
             </div>
             <p className="text-[11px] font-medium text-muted">
               {filteredProgrammes.length} {filteredProgrammes.length === 1 ? 'programme' : 'programmes'}
@@ -932,11 +955,10 @@ export default function TvGuide() {
                   key={channel.id}
                   type="button"
                   onClick={() => setSelectedChannelId(active ? 'all' : channel.id)}
-                  className={`flex items-center gap-3 rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
-                    active
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-line bg-surface text-ink hover:border-line-strong'
-                  }`}
+                  className={`flex items-center gap-3 rounded-[10px] border px-3 py-2.5 text-left transition-colors ${active
+                    ? 'border-ink bg-ink text-white'
+                    : 'border-line bg-surface text-ink hover:border-line-strong'
+                    }`}
                   aria-pressed={active}
                 >
                   <PublicationLogo
@@ -949,11 +971,10 @@ export default function TvGuide() {
                     </span>
                     <span className={`mt-0.5 block text-[10px] ${active ? 'text-white/65' : 'text-muted'}`}>
                       {scheduleCount > 0
-                        ? `${scheduleCount} ${scheduleCount === 1 ? 'programme' : 'programmes'}${
-                            isTodaySelected
-                              ? ' today'
-                              : ` on ${selectedWeekday.short}`
-                          }`
+                        ? `${scheduleCount} ${scheduleCount === 1 ? 'programme' : 'programmes'}${isTodaySelected
+                          ? ' today'
+                          : ` on ${selectedWeekday.short}`
+                        }`
                         : 'No published schedule'}
                     </span>
                   </span>
