@@ -474,21 +474,6 @@ export default function TvGuide() {
               </div>
             </div>
           </div>
-
-          <p className="mt-5 max-w-3xl text-[11px] leading-5 text-muted">
-            {TV_GUIDE_LAST_VERIFIED ? (
-              <>Schedule data last verified: {formatVerifiedDate(TV_GUIDE_LAST_VERIFIED)}. </>
-            ) : (
-              <>No verified programme schedule data is connected yet. </>
-            )}
-            Channel names and logos come from the TV channels directory;
-            programme times only appear when an official schedule source is
-            available. Page reviewed{' '}
-            <time dateTime={TV_GUIDE_LAST_REVIEWED}>
-              {formatVerifiedDate(TV_GUIDE_LAST_REVIEWED)}
-            </time>
-            .
-          </p>
         </div>
       </header>
 
@@ -499,18 +484,7 @@ export default function TvGuide() {
               <h2 id="tv-guide-controls-heading" className="text-[20px] font-semibold tracking-[-0.03em] text-ink sm:text-[24px]">
                 Find a programme
               </h2>
-              <p className="mt-1 text-[12px] leading-5 text-muted">
-                Choose a date, then filter by{' '}
-                {categories.length > 1
-                  ? 'channel, category or programme name.'
-                  : 'channel or programme name.'}
-              </p>
             </div>
-            <p className="text-[11px] font-medium text-muted" aria-live="polite">
-              {hasSchedules
-                ? `Showing ${filteredProgrammes.length} programme${filteredProgrammes.length === 1 ? '' : 's'}`
-                : `${channels.length} TV channels available`}
-            </p>
           </div>
 
           <div
@@ -706,11 +680,6 @@ export default function TvGuide() {
               <h2 id="tv-tonight-heading" className="text-[22px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[26px]">
                 {isTodaySelected ? "Tonight's TV Guide" : 'TV Guide for this date'}
               </h2>
-              <p className="mt-1.5 max-w-2xl text-[12px] leading-5 text-muted">
-                {isTodaySelected
-                  ? 'Verified programme slots for today, listed in start-time order. Unlisted gaps are not filled in.'
-                  : `Verified programme slots for ${formatTvGuideDate(selectedDateValue)}, listed in start-time order.`}
-              </p>
             </div>
             <p className="text-[11px] font-medium text-muted">
               {filteredProgrammes.length} {filteredProgrammes.length === 1 ? 'programme' : 'programmes'}
@@ -726,10 +695,7 @@ export default function TvGuide() {
                   </p>
                   <p className="mt-1 max-w-2xl text-[12px] leading-5 text-muted">
                     Programme rows appear only from official broadcaster
-                    schedules. None is connected yet, so this page does not
-                    publish placeholder times or invented programme names. Date
-                    navigation, search and the Asia/Dhaka clock above are live,
-                    and every channel below links to its own official website.
+                    schedules.
                   </p>
                 </div>
                 <span className="inline-flex shrink-0 self-start rounded-full border border-line-strong bg-paper px-3 py-1 text-[10px] font-medium text-muted">
@@ -784,10 +750,6 @@ export default function TvGuide() {
               <h2 id="tv-upcoming-heading" className="text-[22px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[26px]">
                 Coming up next
               </h2>
-              <p className="mt-1.5 max-w-2xl text-[12px] leading-5 text-muted">
-                Upcoming programmes in chronological order, based on the same
-                selected schedule data and Bangladesh time.
-              </p>
             </div>
             <p className="text-[11px] font-medium text-muted">
               {upcoming.length} upcoming
@@ -835,11 +797,6 @@ export default function TvGuide() {
               <h2 id="tv-channels-heading" className="text-[22px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[26px]">
                 Browse by channel
               </h2>
-              <p className="mt-1.5 max-w-2xl text-[12px] leading-5 text-muted">
-                Select a channel to see its schedule for the chosen date. The
-                list reuses the verified channel records from the TV channels
-                directory.
-              </p>
             </div>
             <span className="text-[11px] font-medium text-muted">
               {matchingChannels.length} of {channels.length} channels
