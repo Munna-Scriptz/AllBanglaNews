@@ -9,6 +9,7 @@ import {
   SITE_GITHUB_URL,
   SITE_REPO_URL,
 } from '../../seo/site'
+import { topicDirectoryList } from '../../data/topicDirectories'
 import Brand from '../ui/Brand'
 
 const exploreLinks = [
@@ -21,6 +22,10 @@ const exploreLinks = [
   { label: 'E-Papers', to: '/e-paper' },
   { label: 'TV Channels', to: '/tv-channels' },
   { label: 'TV Guide', to: '/tv-guide' },
+  ...topicDirectoryList.map((directory) => ({
+    label: directory.label,
+    to: directory.path,
+  })),
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
   { label: 'Privacy', to: '/privacy' },

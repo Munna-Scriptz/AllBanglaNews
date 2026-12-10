@@ -17,6 +17,7 @@ import {
   dailyNewspapers,
 } from '../data/dailyNewspapers.js'
 import { worldwidePublications } from '../data/banglaNewspapersWorldwide.js'
+import { topicDirectoryList } from '../data/topicDirectories.js'
 import { TV_GUIDE_LAST_REVIEWED, tvGuideFaqs } from '../data/tvGuide.js'
 import {
   DEFAULT_OG_IMAGE,
@@ -259,6 +260,28 @@ export const staticPageRoutes = [
       url: entry.website,
     })),
   },
+  // Topic directories are generated from the registry so a new topic only
+  // needs a data entry, not another route or metadata block here.
+  ...topicDirectoryList.map((directory) => ({
+    id: directory.id,
+    path: directory.path,
+    label: directory.label,
+    categoryId: null,
+    pageType: 'CollectionPage',
+    title: directory.seo.title,
+    description: directory.seo.description,
+    robots: INDEX_ROBOTS,
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: directory.seo.imageAlt,
+    faqs: directory.faqs,
+    dateModified: directory.lastReviewed,
+    itemListName: directory.seo.itemListName,
+    itemListOrder: 'https://schema.org/ItemListUnordered',
+    itemList: directory.entries.map((entry) => ({
+      name: entry.publication.name,
+      url: entry.url,
+    })),
+  })),
   {
     id: 'tv-guide',
     path: '/tv-guide',

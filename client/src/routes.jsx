@@ -1,5 +1,6 @@
 import { categories } from './data/publications'
 import { divisions } from './data/localPublications'
+import { topicDirectoryList } from './data/topicDirectories'
 import { staticPageRoutes } from './seo/routes'
 import Layout from './layout/Layout'
 import Home from './pages/Home'
@@ -13,7 +14,15 @@ import TopNewspapers from './pages/TopNewspapers'
 import DailyNewspapers from './pages/DailyNewspapers'
 import BanglaNewspapersWorldwide from './pages/BanglaNewspapersWorldwide'
 import TvGuide from './pages/TvGuide'
+import TopicDirectoryPage from './pages/TopicDirectoryPage'
 import NotFound from './pages/NotFound'
+
+const topicPageComponents = Object.fromEntries(
+  topicDirectoryList.map((directory) => [
+    directory.id,
+    <TopicDirectoryPage directoryId={directory.id} />,
+  ]),
+)
 
 const staticPageComponents = {
   about: <About />,
@@ -22,6 +31,7 @@ const staticPageComponents = {
   'daily-newspapers': <DailyNewspapers />,
   'top-newspapers': <TopNewspapers />,
   'bangla-newspapers-worldwide': <BanglaNewspapersWorldwide />,
+  ...topicPageComponents,
   'tv-guide': <TvGuide />,
 }
 
