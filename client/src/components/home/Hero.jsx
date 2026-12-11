@@ -57,10 +57,6 @@ export default function Hero({ query, onQueryChange, onSearch }) {
         <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:gap-14">
           {/* Main hero content */}
           <div className="min-w-0 max-w-4xl flex-1">
-            <p className="eyebrow hidden xl:flex">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              Bangladesh News Directory
-            </p>
 
             <h1 className="mt-2 text-[30px] font-semibold leading-[1.06] tracking-[-0.045em] text-ink min-[480px]:text-[34px] sm:text-[42px] md:text-[50px] lg:text-[54px]">
               All Bangla Newspapers –

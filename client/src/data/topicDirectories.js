@@ -11,8 +11,9 @@ import { publications } from './publications.js'
  *      no claim about traffic, circulation or audience size.
  *
  * Logos are never invented: an entry reuses the logo already stored for the
- * matching publication record. Outlets that are not in the main directory fall
- * back to the typographic tile rendered by PublicationLogo.
+ * matching publication record. A topic-only outlet may use a reviewed logo
+ * saved under /logos/topics/. Outlets without a verified logo fall back to the
+ * typographic tile rendered by PublicationLogo.
  */
 
 export const TOPIC_DIRECTORIES_LAST_REVIEWED = '2026-12-11'
@@ -29,7 +30,13 @@ const resolvePublication = (entry) => {
     ? publicationById.get(entry.publicationId)
     : null
 
-  if (existing) return existing
+  // A topic-only outlet can carry a reviewed logo of its own. For records that
+  // already have a logo, the main-directory asset always wins.
+  if (existing) {
+    return entry.logo && !existing.logo
+      ? { ...existing, logo: entry.logo }
+      : existing
+  }
 
   return {
     id: entry.id,
@@ -53,6 +60,7 @@ const entertainmentSources = [
     group: 'specialist',
     name: 'Cinemawala News',
     url: 'https://cinemawalanews.com/',
+    logo: '/logos/topics/cinemawala-news.png',
     language: 'Bangla',
     type: 'Specialist entertainment portal',
     topics: ['Cinema', 'OTT', 'Television', 'Music', 'Theatre', 'Celebrities'],
@@ -64,6 +72,7 @@ const entertainmentSources = [
     name: 'Chobir Kagoj',
     banglaName: 'ছবির কাগজ',
     url: 'https://chobirkagoj.com/',
+    logo: '/logos/topics/chobir-kagoj.png',
     language: 'Bangla',
     type: 'Specialist entertainment portal',
     topics: ['Culture', 'Cinema', 'Arts', 'Entertainment'],
@@ -199,6 +208,7 @@ const sportsSources = [
     group: 'specialist',
     name: 'BDCricTime',
     url: 'https://bdcrictime.com/',
+    logo: '/logos/topics/bdcrictime.png',
     language: 'Bangla',
     type: 'Cricket specialist',
     topics: [
@@ -217,6 +227,7 @@ const sportsSources = [
     group: 'specialist',
     name: 'Cricfrenzy',
     url: 'https://cricfrenzy.com/',
+    logo: '/logos/topics/cricfrenzy.png',
     language: 'Bangla',
     type: 'Cricket specialist',
     topics: [
@@ -235,6 +246,7 @@ const sportsSources = [
     group: 'specialist',
     name: 'SportsMail24',
     url: 'https://www.sportsmail24.com/',
+    logo: '/logos/topics/sportsmail24.png',
     language: 'Bangla',
     type: 'Multi-sport portal',
     topics: [
@@ -252,6 +264,7 @@ const sportsSources = [
     group: 'specialist',
     name: 'Crifo Sports',
     url: 'https://www.crifosports.com/',
+    logo: '/logos/topics/crifo-sports.webp',
     language: 'Bangla',
     type: 'Multi-sport portal',
     topics: [
@@ -271,6 +284,7 @@ const sportsSources = [
     name: 'Khelar Desh',
     banglaName: 'খেলার দেশ',
     url: 'https://www.khelardesh.com/',
+    logo: '/logos/topics/khelar-desh.png',
     language: 'Bangla',
     type: 'Multi-sport portal',
     topics: [
@@ -444,6 +458,7 @@ const technologySources = [
     group: 'specialist',
     name: 'Tech Shohor',
     url: 'https://techshohor.com/',
+    logo: '/logos/topics/techshohor.png',
     language: 'Bangla',
     type: 'Specialist technology publication',
     topics: [
@@ -462,6 +477,7 @@ const technologySources = [
     group: 'specialist',
     name: 'Daily ICT News',
     url: 'https://www.dailyictnews.com/',
+    logo: '/logos/topics/dailyictnews.png',
     language: 'Bangla',
     type: 'Specialist technology publication',
     topics: [
@@ -530,6 +546,7 @@ const jobSources = [
     group: 'specialist',
     name: 'Bdjobs.com',
     url: 'https://bdjobs.com/',
+    logo: '/logos/topics/bdjobs.webp',
     language: 'Bangla and English',
     type: 'Job search platform',
     topics: [
@@ -545,6 +562,7 @@ const jobSources = [
     group: 'specialist',
     name: 'Teletalk Alljobs',
     url: 'https://alljobs.teletalk.com.bd/',
+    logo: '/logos/topics/teletalk-alljobs.png',
     language: 'Bangla and English',
     type: 'Government recruitment platform',
     topics: [
@@ -560,6 +578,7 @@ const jobSources = [
     group: 'specialist',
     name: 'Bangladesh Public Service Commission',
     url: 'https://bpsc.gov.bd/pages/notification-circulars',
+    logo: '/logos/topics/bpsc.png',
     language: 'Bangla and English',
     type: 'Official recruitment authority',
     topics: [
@@ -688,6 +707,7 @@ const agricultureSources = [
     group: 'specialist',
     name: 'The Agro News',
     url: 'https://theagronews.com/',
+    logo: '/logos/topics/agro-news.png',
     language: 'Bangla',
     type: 'Specialist agriculture publication',
     topics: [
@@ -705,6 +725,7 @@ const agricultureSources = [
     group: 'specialist',
     name: 'AgriNewsBD',
     url: 'https://agrinewsbd.com/',
+    logo: '/logos/topics/agrinewsbd.png',
     language: 'Bangla',
     type: 'Specialist agriculture publication',
     topics: ['Agriculture', 'Farming', 'Crops', 'Fisheries', 'Livestock'],

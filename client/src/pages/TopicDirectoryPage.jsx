@@ -5,9 +5,6 @@ import TopicNavigation from '../components/ui/TopicNavigation'
 import { formatVerifiedDate } from '../data/siteInfo'
 import { getTopicDirectory } from '../data/topicDirectories'
 
-const externalLinkClass =
-  'inline-flex items-center gap-1 font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent'
-
 const internalLinkClass =
   'font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent'
 
@@ -20,81 +17,107 @@ function SourceCard({ entry }) {
 
   return (
     <article className="h-full">
+
       <a
         href={entry.url}
         target="_blank"
         rel="noopener noreferrer"
         aria-labelledby={`source-${entry.id}`}
-        className="group flex h-full flex-col rounded-[10px] border border-line bg-surface p-4 transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+        className="group flex h-full flex-col rounded-xl border border-line bg-surface p-4 transition-all duration-200 hover:border-line-strong hover:bg-paper/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:p-5"
       >
-        <div className="flex items-start gap-3">
+        {/* Large centered logo */}
+        <div className="flex h-[100px] w-full items-center justify-center rounded-lg border border-line bg-paper p-4">
           <PublicationLogo
             publication={publication}
-            className="h-10 w-[76px] shrink-0 rounded-[5px] border border-line bg-paper p-1"
+            className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.04]"
           />
-          <div className="min-w-0 flex-1">
-            <h3
-              id={`source-${entry.id}`}
-              className="text-[15px] font-semibold leading-tight tracking-[-0.025em] text-ink"
-            >
-              {publication.name}
-            </h3>
-            {publication.banglaName && (
-              <p lang="bn" className="mt-0.5 text-[12px] leading-5 text-muted">
-                {publication.banglaName}
-              </p>
-            )}
-            <span className="mt-1.5 inline-block rounded-full border border-line-strong bg-paper px-2 py-0.5 text-[9px] font-semibold uppercase leading-[1.6] tracking-[0.08em] text-ink-soft">
-              {entry.type}
-            </span>
-          </div>
         </div>
 
+        {/* Publication information */}
+        <div className="mt-4">
+          <h3
+            id={`source-${entry.id}`}
+            className="text-[15px] font-semibold leading-snug tracking-[-0.025em] text-ink transition-colors group-hover:text-accent"
+          >
+            {publication.name}
+          </h3>
+
+          {publication.banglaName && (
+            <p lang="bn" className="mt-1 text-[12px] leading-5 text-muted">
+              {publication.banglaName}
+            </p>
+          )}
+
+          <span className="mt-2.5 inline-flex rounded-md border border-line bg-paper px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.09em] text-ink-soft">
+            {entry.type}
+          </span>
+        </div>
+
+        {/* Description */}
         {entry.note && (
-          <p className="mt-3 text-[12.5px] leading-6 text-ink-soft/90">
+          <p className="mt-3 line-clamp-2 text-[12.5px] leading-[1.75] text-ink-soft">
             {entry.note}
           </p>
         )}
 
-        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-muted">
-          <div>
-            <dt className="inline font-semibold uppercase tracking-[0.1em]">
+        {/* Metadata */}
+        <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-3">
+          <div className="flex items-center gap-1.5">
+            <dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-muted">
               Language
             </dt>
-            <dd className="ml-1 inline text-ink-soft">{entry.language}</dd>
+            <dd className="text-[11px] font-medium text-ink-soft">
+              {entry.language}
+            </dd>
           </div>
+
           {entry.sectionLabel && (
-            <div>
-              <dt className="inline font-semibold uppercase tracking-[0.1em]">
+            <div className="flex items-center gap-1.5">
+              <dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-muted">
                 Section
               </dt>
-              <dd className="ml-1 inline text-ink-soft">{entry.sectionLabel}</dd>
+              <dd className="text-[11px] font-medium text-ink-soft">
+                {entry.sectionLabel}
+              </dd>
             </div>
           )}
         </dl>
 
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {entry.topics.slice(0, 6).map((topic) => (
-            <li
-              key={topic}
-              className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-medium text-ink-soft"
-            >
-              {topic}
-            </li>
-          ))}
-        </ul>
+        {/* Topics */}
+        {entry.topics.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {entry.topics.slice(0, 4).map((topic) => (
+              <li
+                key={topic}
+                className="rounded-md bg-paper px-2 py-1 text-[10px] font-medium text-muted"
+              >
+                {topic}
+              </li>
+            ))}
+            {entry.topics.length > 4 && (
+              <li className="px-1 py-1 text-[10px] font-medium text-muted">
+                +{entry.topics.length - 4}
+              </li>
+            )}
+          </ul>
+        )}
 
-        <div className="mt-auto border-t border-line pt-3">
-          <span className={`${externalLinkClass} group-hover:text-accent`}>
+        {/* Footer */}
+        <div className="mt-auto mt-4 flex items-center justify-between gap-3 border-t border-line pt-3.5">
+          <span className="text-[11px] font-semibold text-ink-soft transition-colors group-hover:text-accent">
             {linkLabel}
-            <ArrowUpRight className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
           </span>
+
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-all duration-200 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+          </span>
+
           <span className="sr-only">
-            {' '}
             for {publication.name} (opens in a new tab)
           </span>
         </div>
       </a>
+
     </article>
   )
 }
