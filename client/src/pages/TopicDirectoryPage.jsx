@@ -19,82 +19,82 @@ function SourceCard({ entry }) {
     : 'Official website'
 
   return (
-    <article
-      className="flex h-full flex-col rounded-[10px] border border-line bg-surface p-4"
-      aria-labelledby={`source-${entry.id}`}
-    >
-      <div className="flex items-start gap-3">
-        <PublicationLogo
-          publication={publication}
-          className="h-10 w-[76px] shrink-0 rounded-[5px] border border-line bg-paper p-1"
-        />
-        <div className="min-w-0 flex-1">
-          <h3
-            id={`source-${entry.id}`}
-            className="text-[15px] font-semibold leading-tight tracking-[-0.025em] text-ink"
-          >
-            {publication.name}
-          </h3>
-          {publication.banglaName && (
-            <p lang="bn" className="mt-0.5 text-[12px] leading-5 text-muted">
-              {publication.banglaName}
-            </p>
-          )}
+    <article className="h-full">
+      <a
+        href={entry.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-labelledby={`source-${entry.id}`}
+        className="group flex h-full flex-col rounded-[10px] border border-line bg-surface p-4 transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+      >
+        <div className="flex items-start gap-3">
+          <PublicationLogo
+            publication={publication}
+            className="h-10 w-[76px] shrink-0 rounded-[5px] border border-line bg-paper p-1"
+          />
+          <div className="min-w-0 flex-1">
+            <h3
+              id={`source-${entry.id}`}
+              className="text-[15px] font-semibold leading-tight tracking-[-0.025em] text-ink"
+            >
+              {publication.name}
+            </h3>
+            {publication.banglaName && (
+              <p lang="bn" className="mt-0.5 text-[12px] leading-5 text-muted">
+                {publication.banglaName}
+              </p>
+            )}
+            <span className="mt-1.5 inline-block rounded-full border border-line-strong bg-paper px-2 py-0.5 text-[9px] font-semibold uppercase leading-[1.6] tracking-[0.08em] text-ink-soft">
+              {entry.type}
+            </span>
+          </div>
         </div>
-        <span className="shrink-0 rounded-full border border-line-strong bg-paper px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-soft">
-          {entry.type}
-        </span>
-      </div>
 
-      {entry.note && (
-        <p className="mt-3 text-[12.5px] leading-6 text-ink-soft/90">
-          {entry.note}
-        </p>
-      )}
+        {entry.note && (
+          <p className="mt-3 text-[12.5px] leading-6 text-ink-soft/90">
+            {entry.note}
+          </p>
+        )}
 
-      <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-muted">
-        <div>
-          <dt className="inline font-semibold uppercase tracking-[0.1em]">
-            Language
-          </dt>
-          <dd className="ml-1 inline text-ink-soft">{entry.language}</dd>
-        </div>
-        {entry.sectionLabel && (
+        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-muted">
           <div>
             <dt className="inline font-semibold uppercase tracking-[0.1em]">
-              Section
+              Language
             </dt>
-            <dd className="ml-1 inline text-ink-soft">{entry.sectionLabel}</dd>
+            <dd className="ml-1 inline text-ink-soft">{entry.language}</dd>
           </div>
-        )}
-      </dl>
+          {entry.sectionLabel && (
+            <div>
+              <dt className="inline font-semibold uppercase tracking-[0.1em]">
+                Section
+              </dt>
+              <dd className="ml-1 inline text-ink-soft">{entry.sectionLabel}</dd>
+            </div>
+          )}
+        </dl>
 
-      <ul className="mt-3 flex flex-wrap gap-1.5">
-        {entry.topics.slice(0, 6).map((topic) => (
-          <li
-            key={topic}
-            className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-medium text-ink-soft"
-          >
-            {topic}
-          </li>
-        ))}
-      </ul>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {entry.topics.slice(0, 6).map((topic) => (
+            <li
+              key={topic}
+              className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-medium text-ink-soft"
+            >
+              {topic}
+            </li>
+          ))}
+        </ul>
 
-      <div className="mt-auto border-t border-line pt-3">
-        <a
-          href={entry.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={externalLinkClass}
-        >
-          {linkLabel}
-          <ArrowUpRight className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+        <div className="mt-auto border-t border-line pt-3">
+          <span className={`${externalLinkClass} group-hover:text-accent`}>
+            {linkLabel}
+            <ArrowUpRight className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+          </span>
           <span className="sr-only">
             {' '}
             for {publication.name} (opens in a new tab)
           </span>
-        </a>
-      </div>
+        </div>
+      </a>
     </article>
   )
 }
@@ -141,10 +141,16 @@ export default function TopicDirectoryPage({ directoryId }) {
             {directory.intro}
           </p>
 
+          {directory.notice && (
+            <p className="mt-4 max-w-3xl rounded-[10px] border border-line bg-paper px-4 py-3 text-[12px] leading-6 text-ink-soft">
+              {directory.notice}
+            </p>
+          )}
+
           <TopicNavigation activeId={directory.id} className="mt-6" />
 
           <p className="mt-4 text-[11px] font-medium text-muted">
-            Reviewed {reviewedLabel} · {publisherCount} publisher links ·
+            Reviewed {reviewedLabel} · {publisherCount} source links ·
             Publisher-owned pages, listed without ranking
           </p>
         </div>
@@ -163,21 +169,31 @@ export default function TopicDirectoryPage({ directoryId }) {
               >
                 {directory.specialistHeading}
               </h2>
-              <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-muted">
-                {directory.specialistIntro}
-              </p>
+              {specialists.length > 0 && (
+                <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-muted">
+                  {directory.specialistIntro}
+                </p>
+              )}
             </div>
-            <span className="rounded-full border border-line-strong bg-paper px-3 py-1 text-[11px] font-medium text-ink-soft">
-              {specialists.length} specialist{' '}
-              {specialists.length === 1 ? 'publication' : 'publications'}
-            </span>
+            {specialists.length > 0 && (
+              <span className="rounded-full border border-line-strong bg-paper px-3 py-1 text-[11px] font-medium text-ink-soft">
+                {specialists.length} specialist{' '}
+                {specialists.length === 1 ? 'source' : 'sources'}
+              </span>
+            )}
           </div>
 
-          <div className="mt-7 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {specialists.map((entry) => (
-              <SourceCard key={entry.id} entry={entry} />
-            ))}
-          </div>
+          {specialists.length > 0 ? (
+            <div className="mt-7 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {specialists.map((entry) => (
+                <SourceCard key={entry.id} entry={entry} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 max-w-2xl rounded-[10px] border border-dashed border-line-strong bg-paper px-4 py-3 text-[12.5px] leading-6 text-ink-soft/90">
+              {directory.specialistEmpty ?? directory.specialistIntro}
+            </p>
+          )}
         </div>
       </section>
 
@@ -199,7 +215,7 @@ export default function TopicDirectoryPage({ directoryId }) {
               </p>
             </div>
             <span className="rounded-full border border-line-strong bg-surface px-3 py-1 text-[11px] font-medium text-ink-soft">
-              {sections.length} sections
+              {sections.length} {sections.length === 1 ? 'section' : 'sections'}
             </span>
           </div>
 
@@ -249,8 +265,8 @@ export default function TopicDirectoryPage({ directoryId }) {
             </h3>
             <ul className="mt-3 space-y-3 text-[12.5px] leading-6 text-ink-soft/90">
               <li>
-                Start with a specialist publication when you want a single topic
-                feed, then compare it with a newspaper section for wider daily
+                Start with a specialist source when you want focused coverage,
+                then compare it with a publisher section for wider daily
                 coverage.
               </li>
               <li>

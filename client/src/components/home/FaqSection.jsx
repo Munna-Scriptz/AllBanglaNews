@@ -6,6 +6,10 @@ import {
   publications,
 } from '../../data/publications'
 import { formatVerifiedDate } from '../../data/siteInfo'
+import {
+  topicSourceCount,
+  totalOutletCount,
+} from '../../data/directoryStats'
 
 const categoryCount = categories.filter((category) => category.id !== 'all').length
 const publicationCount = publications.filter(
@@ -19,11 +23,11 @@ const categoryEntryTotal = categories
 const faqs = [
   {
     question: 'How many publications are in the directory?',
-    answer: `The directory currently lists ${publications.length} unique outlets across ${categoryCount} categories: ${publicationCount} publications and ${radioCount} radio stations. That includes national and local newspapers, online news portals, business and financial publications, magazines, TV channels, radio stations, news agencies and international publications. E-paper editions are counted separately as a cross-cutting view. Each outlet is counted once, regardless of how many views it appears in.`,
+    answer: `The directory currently lists ${totalOutletCount} unique outlets across ${categoryCount} categories: ${publicationCount} publications and ${radioCount} radio stations in the main directory, plus ${topicSourceCount} specialist, platform and official sources linked from the topic directories. That includes national and local newspapers, online news portals, business and financial publications, magazines, TV channels, radio stations, news agencies and international publications. E-paper editions are counted separately as a cross-cutting view. Each outlet is counted once, regardless of how many views it appears in.`,
   },
   {
     question: 'Why do the category counts add up to more than the total?',
-    answer: `The category cards show ${categoryEntryTotal} entries in total because e-paper is a cross-cutting view. A newspaper with a digital edition appears in both its newspaper category and E-Paper, so those entries are counted twice. The headline figure of ${publications.length} remains the unique outlet count.`,
+    answer: `The category cards show ${categoryEntryTotal} entries in total because e-paper is a cross-cutting view. A newspaper with a digital edition appears in both its newspaper category and E-Paper, so those entries are counted twice. The headline figure of ${totalOutletCount} remains the unique outlet count.`,
   },
   {
     question: 'Does All Bangla Newspapers publish or host news?',

@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import {
   categories,
   getCategoryCount,
-  publications,
 } from '../../data/publications'
+import { totalOutletCount } from '../../data/directoryStats'
 import {
   SITE_GITHUB_URL,
   SITE_REPO_URL,
@@ -54,7 +54,7 @@ export default function Footer() {
               No accounts, no noise — just the outlets.
             </p>
             <div className="mt-5 flex items-center gap-4 text-[10px] font-medium uppercase tracking-[0.13em] text-white/55">
-              <span>{publications.length} outlets</span>
+              <span>{totalOutletCount} outlets</span>
               <span className="h-3 w-px bg-white/15" aria-hidden="true" />
               <span>{categories.length - 1} categories</span>
             </div>

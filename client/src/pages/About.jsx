@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import ContentPage from '../components/layout/ContentPage'
-import { categories, publications } from '../data/publications'
+import { categories } from '../data/publications'
+import { totalOutletCount } from '../data/directoryStats'
 import { SITE_GITHUB_URL, SITE_REPO_URL } from '../seo/site'
 
 const categoryCount = categories.filter((category) => category.id !== 'all').length
@@ -16,8 +17,8 @@ export default function About() {
         What this site is
       </h2>
       <p>
-        The directory brings {publications.length} unique outlets together across{' '}
-        {categoryCount} categories. Each listing points to the publisher&apos;s
+        The directory brings {totalOutletCount} unique outlets together across{' '}
+        {categoryCount} categories, including the specialist topic directories. Each listing points to the publisher&apos;s
         official website, so you can read the news at its original source
         instead of through a copy or aggregator.
       </p>

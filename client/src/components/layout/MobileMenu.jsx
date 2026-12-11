@@ -5,8 +5,8 @@ import {
   categories,
   getCategoryCount,
   getLocalPublicationsByDivision,
-  publications,
 } from '../../data/publications'
+import { totalOutletCount } from '../../data/directoryStats'
 import { cn } from '../../utils/helpers'
 import Brand from '../ui/Brand'
 import CategoryIcon from '../ui/CategoryIcon'
@@ -208,7 +208,7 @@ export default function MobileMenu({ open, onClose }) {
 
         <div className="shrink-0 border-t border-line px-5 py-4">
           <p className="text-[11px] leading-5 text-muted">
-            {publications.length} unique outlets indexed. Every link opens the
+            {totalOutletCount} unique outlets indexed. Every link opens the
             publisher&apos;s official website.
           </p>
         </div>

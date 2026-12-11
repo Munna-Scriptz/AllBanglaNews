@@ -1,7 +1,7 @@
 import { publications } from './publications.js'
 
 /**
- * Curated topic directories for entertainment and sports coverage.
+ * Curated topic directories for specialist and subject-section coverage.
  *
  * Two rules govern this data:
  *   1. Every listing links to a publisher-owned page. Where a publisher has a
@@ -15,7 +15,7 @@ import { publications } from './publications.js'
  * back to the typographic tile rendered by PublicationLogo.
  */
 
-export const TOPIC_DIRECTORIES_LAST_REVIEWED = '2026-12-10'
+export const TOPIC_DIRECTORIES_LAST_REVIEWED = '2026-12-11'
 
 export const ENTERTAINMENT_PATH = '/entertainment-news'
 export const SPORTS_PATH = '/sports-newspapers'
@@ -350,8 +350,458 @@ const sportsSources = [
   },
 ]
 
+const educationSources = [
+  {
+    id: 'education-dainik-shiksha',
+    publicationId: 'exp-dainikshiksha-com',
+    group: 'specialist',
+    name: 'Dainik Shiksha',
+    url: 'https://www.dainikshiksha.com/',
+    language: 'Bangla',
+    type: 'Specialist education publication',
+    topics: [
+      'Education policy',
+      'Schools',
+      'Colleges',
+      'Teachers',
+      'MPO',
+      'Examinations',
+      'Recruitment',
+    ],
+    note: 'Bangla education publication covering education administration, teachers, institutions, examinations and recruitment-related updates.',
+  },
+  {
+    id: 'education-the-daily-campus',
+    publicationId: 'exp-thedailycampus-com',
+    group: 'specialist',
+    name: 'The Daily Campus',
+    url: 'https://thedailycampus.com/',
+    language: 'Bangla',
+    type: 'Education and youth news publication',
+    topics: [
+      'Campus',
+      'University admission',
+      'Scholarships',
+      'BCS',
+      'Jobs',
+      'Education news',
+    ],
+    note: 'Education-focused publisher covering campus news, admission, scholarships, BCS and career-related topics.',
+  },
+  {
+    id: 'education-prothom-alo',
+    publicationId: 'prothom-alo',
+    group: 'section',
+    name: 'Prothom Alo',
+    url: 'https://www.prothomalo.com/education',
+    language: 'Bangla',
+    type: 'Newspaper section',
+    sectionLabel: 'Education',
+    topics: [
+      'Education policy',
+      'Examinations',
+      'Admissions',
+      'Universities',
+      'Scholarships',
+    ],
+    note: 'Dedicated education section of Prothom Alo.',
+  },
+  {
+    id: 'education-the-daily-star',
+    publicationId: 'the-daily-star',
+    group: 'section',
+    name: 'The Daily Star',
+    url: 'https://www.thedailystar.net/news/bangladesh/education',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Education',
+    topics: ['Education policy', 'Schools', 'Universities', 'Admissions'],
+    note: 'Bangladesh education coverage from The Daily Star.',
+  },
+  {
+    id: 'education-dhaka-tribune',
+    publicationId: 'dhaka-tribune',
+    group: 'section',
+    name: 'Dhaka Tribune',
+    url: 'https://www.dhakatribune.com/bangladesh/education',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Education',
+    topics: [
+      'Education policy',
+      'Schools',
+      'Universities',
+      'Examinations',
+    ],
+    note: 'Dedicated Bangladesh education section of Dhaka Tribune.',
+  },
+]
+
+const technologySources = [
+  {
+    id: 'technology-tech-shohor',
+    publicationId: 'exp-techshohor-com',
+    group: 'specialist',
+    name: 'Tech Shohor',
+    url: 'https://techshohor.com/',
+    language: 'Bangla',
+    type: 'Specialist technology publication',
+    topics: [
+      'Technology',
+      'Telecom',
+      'Gadgets',
+      'ICT',
+      'Startups',
+      'Digital services',
+    ],
+    note: 'Bangladeshi technology and telecom publication covering gadgets, ICT and digital developments.',
+  },
+  {
+    id: 'technology-daily-ict-news',
+    publicationId: 'exp-dailyictnews-com',
+    group: 'specialist',
+    name: 'Daily ICT News',
+    url: 'https://www.dailyictnews.com/',
+    language: 'Bangla',
+    type: 'Specialist technology publication',
+    topics: [
+      'ICT',
+      'Science and technology',
+      'Gadgets',
+      'AI',
+      'Cybersecurity',
+      'Digital rights',
+    ],
+    note: 'Bangla ICT-focused publication with technology, gadget, science, AI and cybersecurity coverage.',
+  },
+  {
+    id: 'technology-prothom-alo',
+    publicationId: 'prothom-alo',
+    group: 'section',
+    name: 'Prothom Alo',
+    url: 'https://www.prothomalo.com/technology',
+    language: 'Bangla',
+    type: 'Newspaper section',
+    sectionLabel: 'Technology',
+    topics: [
+      'Technology',
+      'Gadgets',
+      'AI',
+      'Cybersecurity',
+      'Freelancing',
+      'Science',
+    ],
+    note: 'Dedicated technology section of Prothom Alo.',
+  },
+  {
+    id: 'technology-the-daily-star',
+    publicationId: 'the-daily-star',
+    group: 'section',
+    name: 'The Daily Star',
+    url: 'https://www.thedailystar.net/tech-startup',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Tech & Startup',
+    topics: ['Technology', 'Startups', 'Digital economy', 'Innovation'],
+    note: 'Technology and startup coverage from The Daily Star.',
+  },
+  {
+    id: 'technology-dhaka-tribune',
+    publicationId: 'dhaka-tribune',
+    group: 'section',
+    name: 'Dhaka Tribune',
+    url: 'https://www.dhakatribune.com/feature/tech',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Tech',
+    topics: [
+      'Technology',
+      'Gadgets',
+      'Digital innovation',
+      'Tech features',
+    ],
+    note: 'Technology features and reporting from Dhaka Tribune.',
+  },
+]
+
+const jobSources = [
+  {
+    id: 'jobs-bdjobs',
+    group: 'specialist',
+    name: 'Bdjobs.com',
+    url: 'https://bdjobs.com/',
+    language: 'Bangla and English',
+    type: 'Job search platform',
+    topics: [
+      'Private jobs',
+      'Career resources',
+      'Employer listings',
+      'Job search',
+    ],
+    note: 'Established Bangladesh job platform. This is a recruitment platform, not a newspaper.',
+  },
+  {
+    id: 'jobs-teletalk-alljobs',
+    group: 'specialist',
+    name: 'Teletalk Alljobs',
+    url: 'https://alljobs.teletalk.com.bd/',
+    language: 'Bangla and English',
+    type: 'Government recruitment platform',
+    topics: [
+      'Government jobs',
+      'Application notices',
+      'Recruitment',
+      'Admit cards',
+    ],
+    note: 'Official Teletalk recruitment portal used for government recruitment applications. Confirm each notice on the recruiting authority’s official website.',
+  },
+  {
+    id: 'jobs-bpsc',
+    group: 'specialist',
+    name: 'Bangladesh Public Service Commission',
+    url: 'https://bpsc.gov.bd/pages/notification-circulars',
+    language: 'Bangla and English',
+    type: 'Official recruitment authority',
+    topics: [
+      'BCS',
+      'Government recruitment',
+      'Examination notices',
+      'Recruitment circulars',
+    ],
+    note: 'Official BPSC notice and circular page; an authoritative primary source, not a news publisher.',
+  },
+  {
+    id: 'jobs-dainik-shiksha',
+    publicationId: 'exp-dainikshiksha-com',
+    group: 'specialist',
+    name: 'Dainik Shiksha',
+    url: 'https://www.dainikshiksha.com/',
+    language: 'Bangla',
+    type: 'Education and recruitment publication',
+    topics: [
+      'Teacher recruitment',
+      'MPO',
+      'Education jobs',
+      'Education administration',
+    ],
+    note: 'Education publication that reports on teacher recruitment and education-sector employment.',
+  },
+  {
+    id: 'jobs-the-daily-campus',
+    publicationId: 'exp-thedailycampus-com',
+    group: 'specialist',
+    name: 'The Daily Campus',
+    url: 'https://thedailycampus.com/',
+    language: 'Bangla',
+    type: 'Education and career publication',
+    topics: ['BCS', 'Jobs', 'Career', 'Campus', 'Scholarships'],
+    note: 'Education and youth publication with BCS, jobs and career coverage.',
+  },
+  {
+    id: 'jobs-prothom-alo',
+    publicationId: 'prothom-alo',
+    group: 'section',
+    name: 'Prothom Alo',
+    url: 'https://www.prothomalo.com/chakri',
+    language: 'Bangla',
+    type: 'Newspaper career section',
+    sectionLabel: 'চাকরি',
+    topics: [
+      'Job news',
+      'Recruitment',
+      'Career advice',
+      'Interviews',
+    ],
+    note: 'Dedicated চাকরি (career) section of Prothom Alo.',
+  },
+]
+
+const healthSources = [
+  {
+    id: 'health-prothom-alo',
+    publicationId: 'prothom-alo',
+    group: 'section',
+    name: 'Prothom Alo',
+    url: 'https://www.prothomalo.com/topic/%E0%A6%B8%E0%A7%8D%E0%A6%AC%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A7%8D%E0%A6%AF',
+    language: 'Bangla',
+    type: 'Newspaper topic section',
+    sectionLabel: 'স্বাস্থ্য',
+    topics: [
+      'Health',
+      'Public health',
+      'Disease prevention',
+      'Healthcare',
+    ],
+    note: 'Prothom Alo’s স্বাস্থ্য (health) topic page.',
+  },
+  {
+    id: 'health-the-daily-star',
+    publicationId: 'the-daily-star',
+    group: 'section',
+    name: 'The Daily Star',
+    url: 'https://www.thedailystar.net/health',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Health',
+    topics: [
+      'Public health',
+      'Healthcare',
+      'Medical research',
+      'Health policy',
+    ],
+    note: 'Dedicated health section of The Daily Star.',
+  },
+  {
+    id: 'health-dhaka-tribune',
+    publicationId: 'dhaka-tribune',
+    group: 'section',
+    name: 'Dhaka Tribune',
+    url: 'https://www.dhakatribune.com/bangladesh/health',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Health',
+    topics: [
+      'Public health',
+      'Hospitals',
+      'Disease outbreaks',
+      'Health policy',
+    ],
+    note: 'Bangladesh health section of Dhaka Tribune.',
+  },
+  {
+    id: 'health-bdnews24',
+    publicationId: 'bdnews24',
+    group: 'section',
+    name: 'bdnews24.com',
+    url: 'https://bangla.bdnews24.com/health',
+    language: 'Bangla',
+    type: 'Online news section',
+    sectionLabel: 'স্বাস্থ্য',
+    topics: ['Health', 'Public health', 'Dengue', 'Disease prevention'],
+    note: 'Bangla health section of bdnews24.com.',
+  },
+]
+
+const agricultureSources = [
+  {
+    id: 'agriculture-the-agro-news',
+    group: 'specialist',
+    name: 'The Agro News',
+    url: 'https://theagronews.com/',
+    language: 'Bangla',
+    type: 'Specialist agriculture publication',
+    topics: [
+      'Crop production',
+      'Fisheries',
+      'Livestock',
+      'Agribusiness',
+      'Rural economy',
+      'Agricultural technology',
+    ],
+    note: 'Bangladesh-focused agricultural news publication covering crops, fisheries, livestock and agribusiness.',
+  },
+  {
+    id: 'agriculture-agrinewsbd',
+    group: 'specialist',
+    name: 'AgriNewsBD',
+    url: 'https://agrinewsbd.com/',
+    language: 'Bangla',
+    type: 'Specialist agriculture publication',
+    topics: ['Agriculture', 'Farming', 'Crops', 'Fisheries', 'Livestock'],
+    note: 'Bangla agricultural news portal covering farming, crops, fisheries and livestock.',
+  },
+  {
+    id: 'agriculture-prothom-alo',
+    publicationId: 'prothom-alo',
+    group: 'section',
+    name: 'Prothom Alo',
+    url: 'https://www.prothomalo.com/topic/%E0%A6%95%E0%A7%83%E0%A6%B7%E0%A6%BF/article',
+    language: 'Bangla',
+    type: 'Newspaper topic section',
+    sectionLabel: 'কৃষি',
+    topics: ['Agriculture', 'Farming', 'Crops', 'Farmers'],
+    note: 'Prothom Alo’s কৃষি (agriculture) topic page.',
+  },
+  {
+    id: 'agriculture-dhaka-tribune',
+    publicationId: 'dhaka-tribune',
+    group: 'section',
+    name: 'Dhaka Tribune',
+    url: 'https://www.dhakatribune.com/bangladesh/agriculture',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Agriculture',
+    topics: ['Agriculture', 'Farmers', 'Crops', 'Agricultural policy'],
+    note: 'Dedicated Bangladesh agriculture section of Dhaka Tribune.',
+  },
+  {
+    id: 'agriculture-the-business-standard',
+    publicationId: 'business-standard',
+    group: 'section',
+    name: 'The Business Standard',
+    url: 'https://www.tbsnews.net/agriculture',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Agriculture',
+    topics: ['Agriculture', 'Agribusiness', 'Markets', 'Fisheries'],
+    note: 'Agriculture reporting from The Business Standard.',
+  },
+  {
+    id: 'agriculture-bdnews24',
+    publicationId: 'bdnews24',
+    group: 'section',
+    name: 'bdnews24.com',
+    url: 'https://bdnews24.com/agriculture',
+    language: 'English',
+    type: 'Online news section',
+    sectionLabel: 'Agriculture',
+    topics: ['Agriculture', 'Farming', 'Rural economy'],
+    note: 'Agriculture section of bdnews24.com.',
+  },
+  {
+    id: 'agriculture-the-daily-star',
+    publicationId: 'the-daily-star',
+    group: 'section',
+    name: 'The Daily Star',
+    url: 'https://www.thedailystar.net/business/agriculture',
+    language: 'English',
+    type: 'Newspaper section',
+    sectionLabel: 'Agriculture',
+    topics: [
+      'Agriculture',
+      'Agribusiness',
+      'Markets',
+      'Food systems',
+    ],
+    note: 'Agriculture coverage within The Daily Star’s business section.',
+  },
+  {
+    id: 'agriculture-bss',
+    publicationId: 'bss',
+    group: 'section',
+    name: 'Bangladesh Sangbad Sangstha (BSS)',
+    banglaName: 'বাংলাদেশ সংবাদ সংস্থা',
+    url: 'https://www.bssnews.net/bangla/national/agriculture-news',
+    language: 'Bangla',
+    type: 'News agency section',
+    sectionLabel: 'কৃষি',
+    topics: [
+      'Agriculture',
+      'Fisheries',
+      'Livestock',
+      'Rural development',
+    ],
+    note: 'Official BSS Bangla agriculture-news section; link directly to the agency’s own section.',
+  },
+]
+
 const entertainmentEntries = buildEntries(entertainmentSources)
 const sportsEntries = buildEntries(sportsSources)
+const educationEntries = buildEntries(educationSources)
+const technologyEntries = buildEntries(technologySources)
+const jobEntries = buildEntries(jobSources)
+const healthEntries = buildEntries(healthSources)
+const agricultureEntries = buildEntries(agricultureSources)
 
 const splitGroups = (entries) => ({
   specialists: entries.filter((entry) => entry.group === 'specialist'),
@@ -455,10 +905,12 @@ const buildDirectory = ({
   eyebrow,
   heading,
   intro,
+  notice,
   seo,
   sources,
   specialistHeading,
   specialistIntro,
+  specialistEmpty,
   sectionHeading,
   sectionIntro,
   coverageNotes,
@@ -477,12 +929,14 @@ const buildDirectory = ({
     eyebrow,
     heading,
     intro,
+    notice,
     seo,
     entries,
     specialists,
     sections,
     specialistHeading,
     specialistIntro,
+    specialistEmpty,
     sectionHeading,
     sectionIntro,
     coverageNotes,
@@ -637,6 +1091,528 @@ export const sportsDirectory = buildDirectory({
   ],
 })
 
+export const educationDirectory = buildDirectory({
+  id: 'education-news',
+  path: '/education-news',
+  label: 'Education News',
+  shortLabel: 'Education',
+  eyebrow: 'Curated education directory',
+  heading: 'Education News Websites in Bangladesh',
+  intro:
+    'Find Bangladeshi education news websites covering schools, colleges, universities, examinations, admissions, scholarships, teachers and education policy. This directory brings together specialist education publications and dedicated education sections from established publishers. Each listing opens the publisher’s own website.',
+  seo: {
+    title: 'Education News Websites in Bangladesh | SSC, HSC & Admission',
+    description:
+      'Find Bangladesh education news websites covering schools, colleges, universities, exams, admissions and scholarships. Compare Bangla and English publishers.',
+    imageAlt:
+      'Education news websites in Bangladesh covering schools, examinations, admissions and universities',
+    itemListName: 'Education news websites in Bangladesh',
+  },
+  keywordStrategy: {
+    primary: ['education news websites in Bangladesh'],
+    secondary: [
+      'Bangladesh education news websites',
+      'Bangla education news websites',
+      'education news sources Bangladesh',
+    ],
+    supporting: [
+      'SSC and HSC exam updates',
+      'university admission news',
+      'teacher recruitment news',
+      'scholarship news Bangladesh',
+    ],
+    intentNotes:
+      'Target source-discovery intent. Use SSC, HSC, admission and result phrases only as supporting coverage themes; this page is not a results or admission service.',
+  },
+  sources: educationEntries,
+  specialistHeading: 'Specialist education publications',
+  specialistIntro:
+    'Education-focused Bangladeshi publishers covering schools, colleges, universities, teachers, examinations and education administration.',
+  sectionHeading: 'Education sections of established publishers',
+  sectionIntro:
+    'Newspapers and newsrooms with dedicated education coverage. Each listing opens the publisher’s own education page.',
+  coverageNotes: [
+    {
+      title: 'Schools, colleges and examinations',
+      description:
+        'Education reporting about schools, colleges, curricula, SSC and HSC examinations, results and education administration.',
+    },
+    {
+      title: 'University and admission coverage',
+      description:
+        'University news, campus reporting, admission updates and higher-education developments.',
+    },
+    {
+      title: 'Teachers and recruitment',
+      description:
+        'Teacher-related reporting, MPO updates, recruitment and education-sector employment news.',
+    },
+    {
+      title: 'Scholarships and education policy',
+      description:
+        'Scholarship coverage, education policy, public decisions and changes affecting students and institutions.',
+    },
+  ],
+  faqs: [
+    {
+      question: 'Which Bangladesh websites publish education news?',
+      answer:
+        'This directory lists specialist education publishers alongside education sections from established Bangladeshi newspapers. Each card identifies the source type and links to the publisher’s own website.',
+    },
+    {
+      question: 'Can I find SSC, HSC and admission updates here?',
+      answer:
+        'Some listed publishers report on SSC and HSC examinations, results and university admissions. This page is a source directory, not an examination-results service; confirm important dates and notices with the relevant education board or institution.',
+    },
+    {
+      question: 'Where can I read Bangla education news?',
+      answer:
+        'The directory includes Bangla-language education publishers and Bangla newspaper sections. Choose the language shown on each listing and open the original publisher for its latest reporting.',
+    },
+  ],
+  exploreLinks: [
+    {
+      to: '/job-news',
+      label: 'Job and career websites',
+      description: 'Job portals, recruitment authorities and career news sources.',
+    },
+    {
+      to: '/technology-news',
+      label: 'Technology news websites',
+      description: 'ICT, gadgets, AI and digital technology coverage.',
+    },
+    {
+      to: '/online-news',
+      label: 'Bangladeshi online newspapers',
+      description: 'Browse the wider online newsroom directory.',
+    },
+    {
+      to: '/bangla-newspapers',
+      label: 'Bangla newspapers',
+      description: 'Explore Bengali-language newspapers from Bangladesh.',
+    },
+  ],
+})
+
+export const technologyDirectory = buildDirectory({
+  id: 'technology-news',
+  path: '/technology-news',
+  label: 'Technology News',
+  shortLabel: 'Technology',
+  eyebrow: 'Curated technology directory',
+  heading: 'Technology News Websites in Bangladesh',
+  intro:
+    'Explore Bangladeshi technology news websites covering ICT, gadgets, telecom, software, startups, cybersecurity, artificial intelligence and digital innovation. This directory combines specialist technology publications with technology sections from established publishers. Each listing links to its original source.',
+  seo: {
+    title: 'Technology News Websites in Bangladesh | Bangla Tech',
+    description:
+      'Find Bangladeshi technology news websites covering ICT, gadgets, telecom, AI, cybersecurity and startups. Browse Bangla and English tech sources.',
+    imageAlt:
+      'Technology news websites in Bangladesh covering ICT, gadgets, telecom and startups',
+    itemListName: 'technology news websites in Bangladesh',
+  },
+  keywordStrategy: {
+    primary: ['technology news websites in Bangladesh'],
+    secondary: [
+      'Bangla technology news websites',
+      'Bangladesh technology news sources',
+      'Bangla tech news websites',
+    ],
+    supporting: [
+      'ICT news Bangladesh',
+      'gadget news Bangladesh',
+      'AI news Bangladesh',
+      'telecom news Bangladesh',
+      'cybersecurity news Bangladesh',
+    ],
+    intentNotes:
+      'Target discovery of technology publishers. Do not imply that this directory provides product reviews, support or breaking news itself.',
+  },
+  sources: technologyEntries,
+  specialistHeading: 'Specialist technology publications',
+  specialistIntro:
+    'Bangladeshi technology and ICT publishers focused on gadgets, telecom, software, digital services and technology developments.',
+  sectionHeading: 'Technology sections of established publishers',
+  sectionIntro:
+    'Newspapers and digital newsrooms with dedicated technology or startup coverage. Each listing opens the publisher’s own topic page.',
+  coverageNotes: [
+    {
+      title: 'ICT and digital services',
+      description:
+        'Bangladesh’s ICT sector, software, digital services, technology policy and the local technology industry.',
+    },
+    {
+      title: 'Gadgets and telecom',
+      description:
+        'Smartphones, computers, consumer technology, telecom services, product coverage and reviews where published.',
+    },
+    {
+      title: 'AI and cybersecurity',
+      description:
+        'Artificial intelligence, cyber safety, data security and notable developments in digital technology.',
+    },
+    {
+      title: 'Startups and innovation',
+      description:
+        'Technology businesses, startups, innovation, entrepreneurship and the digital economy.',
+    },
+  ],
+  faqs: [
+    {
+      question: 'Which topics do Bangladeshi technology news websites cover?',
+      answer:
+        'Coverage differs by publisher and can include ICT, gadgets, telecom, software, AI, cybersecurity, startups and digital policy. The topics on each card describe the coverage reviewed for that source.',
+    },
+    {
+      question: 'Where can I read Bangla technology news?',
+      answer:
+        'The directory includes Bangla-language technology publications as well as technology sections from larger news publishers. The language is identified on each listing.',
+    },
+    {
+      question: 'Does this directory provide gadget reviews or technical support?',
+      answer:
+        'No. It helps readers find publishers that report on technology and may publish reviews or explainers. Articles, reviews and support remain on each publisher’s own website.',
+    },
+  ],
+  exploreLinks: [
+    {
+      to: '/education-news',
+      label: 'Education news websites',
+      description: 'Schools, universities, examinations and admission coverage.',
+    },
+    {
+      to: '/health-news',
+      label: 'Health news websites',
+      description: 'Public health, hospitals and medical reporting.',
+    },
+    {
+      to: '/business-news',
+      label: 'Business and finance',
+      description: 'Bangladeshi business, finance and economic publications.',
+    },
+    {
+      to: '/online-news',
+      label: 'Bangladeshi online newspapers',
+      description: 'Browse the wider online newsroom directory.',
+    },
+  ],
+})
+
+export const jobDirectory = buildDirectory({
+  id: 'job-news',
+  path: '/job-news',
+  label: 'Job & Career Websites',
+  shortLabel: 'Jobs & Careers',
+  eyebrow: 'Curated job and career directory',
+  heading: 'Job Websites & Official Recruitment Portals in Bangladesh',
+  intro:
+    'Find job-search platforms, official recruitment portals and Bangladeshi publishers covering government and private-sector jobs, BCS, bank recruitment, teaching careers and career guidance. Each listing is labelled by source type so readers can distinguish a job platform from a news publisher or recruiting authority.',
+  notice:
+    'This is a directory of job platforms, recruitment authorities and career-news publishers — not a live vacancy feed. Always verify the original circular, eligibility requirements, application process and deadline on the recruiting authority’s official website.',
+  seo: {
+    title: 'Job Websites in Bangladesh | Job Portals & Official Sources',
+    description:
+      'Compare job websites and official recruitment portals in Bangladesh, including private job platforms, government notices, BCS and career news sources.',
+    imageAlt:
+      'Job websites and official recruitment portals in Bangladesh',
+    itemListName: 'job websites and official recruitment portals in Bangladesh',
+  },
+  keywordStrategy: {
+    primary: [
+      'job websites in Bangladesh',
+      'job portals Bangladesh',
+    ],
+    secondary: [
+      'government job portal Bangladesh',
+      'official job circular websites Bangladesh',
+      'Bangladesh career websites',
+    ],
+    supporting: [
+      'BCS recruitment source',
+      'bank job circular sources',
+      'private job search platform Bangladesh',
+      'teacher recruitment news Bangladesh',
+    ],
+    intentNotes:
+      'Do not target “latest job circular” or generic “job circular Bangladesh” as the primary promise unless the page becomes a maintained live vacancy feed. This page is a directory of sources and portals.',
+  },
+  sources: jobEntries,
+  specialistHeading: 'Job platforms and official recruitment sources',
+  specialistIntro:
+    'Job-search services and recruiting authorities are grouped here separately from newspapers. The type shown on each card explains whether it is a platform or an official source.',
+  sectionHeading: 'Career and recruitment coverage from publishers',
+  sectionIntro:
+    'Newspapers and specialist newsrooms that publish job, recruitment and career-related reporting.',
+  coverageNotes: [
+    {
+      title: 'Private-sector job platforms',
+      description:
+        'Services where employers publish vacancies and jobseekers search for private-sector opportunities.',
+    },
+    {
+      title: 'Government recruitment and BCS',
+      description:
+        'Official recruitment authorities and notices for public-service recruitment and BCS examinations.',
+    },
+    {
+      title: 'Bank and teaching careers',
+      description:
+        'Publisher coverage and official sources relating to bank recruitment, teacher recruitment and education-sector jobs.',
+    },
+    {
+      title: 'Check the original circular',
+      description:
+        'Use the recruiting authority’s own notice to confirm eligibility, fees, application instructions and closing dates before applying.',
+    },
+  ],
+  faqs: [
+    {
+      question: 'Which job websites and recruitment portals are listed?',
+      answer:
+        'The directory includes private job-search platforms, official recruitment sources and Bangladeshi publishers that report on jobs and careers. The source type is displayed on each card.',
+    },
+    {
+      question: 'Does this page show the latest job circulars?',
+      answer:
+        'No. This page is a directory, not a live vacancy feed. Open the relevant platform or recruiting authority and check the original notice for current vacancies and deadlines.',
+    },
+    {
+      question: 'Where should I verify a government job circular?',
+      answer:
+        'Use the recruiting authority’s official website and application portal. A newspaper report can help readers discover a circular, but the official notice controls the requirements and deadline.',
+    },
+  ],
+  exploreLinks: [
+    {
+      to: '/education-news',
+      label: 'Education news websites',
+      description: 'Education policy, examinations and university updates.',
+    },
+    {
+      to: '/online-news',
+      label: 'Bangladeshi online newspapers',
+      description: 'Browse publishers that report on national and local news.',
+    },
+    {
+      to: '/bangla-newspapers',
+      label: 'Bangla newspapers',
+      description: 'Explore Bengali-language newspapers from Bangladesh.',
+    },
+    {
+      to: '/news-agencies',
+      label: 'News agencies',
+      description: 'Find news agencies and their official websites.',
+    },
+  ],
+})
+
+export const healthDirectory = buildDirectory({
+  id: 'health-news',
+  path: '/health-news',
+  label: 'Health News',
+  shortLabel: 'Health',
+  eyebrow: 'Curated health directory',
+  heading: 'Health News Websites in Bangladesh',
+  intro:
+    'Find Bangladeshi publishers with dedicated health coverage, including public health, hospitals, disease prevention, healthcare policy and medical research. This directory currently focuses on health sections maintained by established newsrooms; each listing opens the publisher’s own page.',
+  seo: {
+    title: 'Health News Websites in Bangladesh | Bangla & English Sources',
+    description:
+      'Find Bangladeshi health news websites covering public health, hospitals, disease prevention, medical research and healthcare policy.',
+    imageAlt:
+      'Health news websites in Bangladesh covering public health and medical reporting',
+    itemListName: 'health news websites in Bangladesh',
+  },
+  keywordStrategy: {
+    primary: ['health news websites in Bangladesh'],
+    secondary: [
+      'Bangla health news websites',
+      'Bangladesh health news sources',
+      'medical news publishers Bangladesh',
+    ],
+    supporting: [
+      'public health news Bangladesh',
+      'hospital news Bangladesh',
+      'healthcare policy news Bangladesh',
+      'disease prevention news Bangladesh',
+    ],
+    intentNotes:
+      'Target publisher/source discovery only. Do not target symptom, diagnosis, treatment or medical-advice queries. Keep the directory clearly separate from clinical advice.',
+  },
+  sources: healthEntries,
+  specialistHeading: 'Specialist health publications',
+  specialistIntro:
+    'This directory currently lists established newsroom health sections rather than standalone specialist health publishers.',
+  specialistEmpty:
+    'No standalone specialist health publication has been verified for this directory yet. The listings below are health sections maintained by established publishers.',
+  sectionHeading: 'Health sections of established publishers',
+  sectionIntro:
+    'Newspapers and online newsrooms with publisher-owned health coverage. These links open health topics or dedicated health sections, not third-party copies.',
+  coverageNotes: [
+    {
+      title: 'Public health and prevention',
+      description:
+        'Reporting about public-health programmes, disease prevention, outbreaks and health awareness.',
+    },
+    {
+      title: 'Hospitals and healthcare services',
+      description:
+        'News about hospitals, healthcare access, medical services and developments in Bangladesh’s health sector.',
+    },
+    {
+      title: 'Medical research and health policy',
+      description:
+        'Coverage of medical research, expert commentary and public decisions affecting healthcare.',
+    },
+  ],
+  faqs: [
+    {
+      question: 'Which Bangladesh publishers have health news sections?',
+      answer:
+        'This directory links to health coverage maintained by Bangladeshi newspapers and online newsrooms. Each listing opens the publisher’s own health page or topic feed.',
+    },
+    {
+      question: 'Can I use this directory for medical advice?',
+      answer:
+        'No. This is a directory of news publishers, not a medical service. News articles do not replace advice from a qualified healthcare professional.',
+    },
+    {
+      question: 'Where can I read Bangla health news?',
+      answer:
+        'The directory includes Bangla-language health coverage as well as English-language publisher sections. Check the language label on each listing.',
+    },
+  ],
+  exploreLinks: [
+    {
+      to: '/agriculture-news',
+      label: 'Agriculture news websites',
+      description: 'Farming, fisheries, livestock and agricultural reporting.',
+    },
+    {
+      to: '/technology-news',
+      label: 'Technology news websites',
+      description: 'ICT, AI, gadgets and digital innovation.',
+    },
+    {
+      to: '/news-agencies',
+      label: 'News agencies',
+      description: 'Find news agencies and their official websites.',
+    },
+    {
+      to: '/online-news',
+      label: 'Bangladeshi online newspapers',
+      description: 'Browse the wider online newsroom directory.',
+    },
+  ],
+})
+
+export const agricultureDirectory = buildDirectory({
+  id: 'agriculture-news',
+  path: '/agriculture-news',
+  label: 'Agriculture News',
+  shortLabel: 'Agriculture',
+  eyebrow: 'Curated agriculture directory',
+  heading: 'Agriculture News Websites in Bangladesh',
+  intro:
+    'Discover Bangladeshi agriculture news websites covering farming, crops, fisheries, livestock, farmers’ issues, agribusiness and agricultural technology. This directory combines specialist agriculture publications with agriculture sections from established newspapers and news agencies. Every listing links to the publisher’s own site.',
+  seo: {
+    title: 'Agriculture News Websites in Bangladesh | কৃষি সংবাদ',
+    description:
+      'Explore Bangladeshi agriculture news websites covering farming, crops, fisheries, livestock and agribusiness. Visit each publisher’s own page.',
+    imageAlt:
+      'Agriculture news websites in Bangladesh covering farming, crops, fisheries and livestock',
+    itemListName: 'agriculture news websites in Bangladesh',
+  },
+  keywordStrategy: {
+    primary: [
+      'agriculture news websites in Bangladesh',
+      'Bangla agriculture news websites',
+    ],
+    secondary: [
+      'Bangladesh agriculture news sources',
+      'Bangla krishi news websites',
+      'agriculture news publishers Bangladesh',
+    ],
+    supporting: [
+      'farming news Bangladesh',
+      'fisheries news Bangladesh',
+      'livestock news Bangladesh',
+      'crop news Bangladesh',
+      'agribusiness news Bangladesh',
+    ],
+    intentNotes:
+      'Target agriculture-source discovery. Use crop, fisheries, livestock and agribusiness terms only where the listed publishers genuinely cover them.',
+  },
+  sources: agricultureEntries,
+  specialistHeading: 'Specialist agriculture publications',
+  specialistIntro:
+    'Bangla-language agriculture publishers focused on farming, crop production, fisheries, livestock and agricultural development.',
+  sectionHeading: 'Agriculture sections of established publishers',
+  sectionIntro:
+    'Newspapers and news agencies with agriculture reporting. Each card opens the publisher’s own topic page or section.',
+  coverageNotes: [
+    {
+      title: 'Farming and crop production',
+      description:
+        'Agricultural practices, crop production, farmers’ issues, seeds, fertiliser and seasonal developments.',
+    },
+    {
+      title: 'Fisheries and livestock',
+      description:
+        'Fisheries, aquaculture, livestock, poultry and related rural industries where covered by the publisher.',
+    },
+    {
+      title: 'Agribusiness and rural markets',
+      description:
+        'Agricultural trade, supply chains, rural markets, food systems and agriculture policy.',
+    },
+    {
+      title: 'Agricultural technology',
+      description:
+        'Research, farming technology and innovation relevant to Bangladesh’s agriculture sector.',
+    },
+  ],
+  faqs: [
+    {
+      question: 'Which agriculture news websites in Bangladesh are listed?',
+      answer:
+        'The directory includes specialist agriculture publishers along with agriculture sections from established newspapers and news agencies. Each listing describes the source and links to its own website.',
+    },
+    {
+      question: 'Do these publishers cover fisheries and livestock?',
+      answer:
+        'Some listed sources publish coverage about fisheries, aquaculture, livestock and poultry. Review the topics on each card to find the publishers most relevant to your interests.',
+    },
+    {
+      question: 'Can I find live crop or agricultural market prices here?',
+      answer:
+        'This is a directory of agriculture news sources, not a live market-price service. Follow a publisher or the relevant official authority for current prices and notices.',
+    },
+  ],
+  exploreLinks: [
+    {
+      to: '/health-news',
+      label: 'Health news websites',
+      description: 'Public health, hospitals and medical reporting.',
+    },
+    {
+      to: '/business-news',
+      label: 'Business and finance',
+      description: 'Business, markets and the wider economy.',
+    },
+    {
+      to: '/news-agencies',
+      label: 'News agencies',
+      description: 'Find news agencies and their official websites.',
+    },
+    {
+      to: '/online-news',
+      label: 'Bangladeshi online newspapers',
+      description: 'Browse the wider online newsroom directory.',
+    },
+  ],
+})
+
 /**
  * Ordered registry of topic directories.
  *
@@ -644,7 +1620,15 @@ export const sportsDirectory = buildDirectory({
  * adding one object here: its route, page component, SEO metadata, sitemap
  * entry and footer link are all generated from this list.
  */
-export const topicDirectoryList = [entertainmentDirectory, sportsDirectory]
+export const topicDirectoryList = [
+  entertainmentDirectory,
+  sportsDirectory,
+  educationDirectory,
+  technologyDirectory,
+  jobDirectory,
+  healthDirectory,
+  agricultureDirectory,
+]
 
 export const topicDirectories = Object.fromEntries(
   topicDirectoryList.map((directory) => [directory.id, directory]),

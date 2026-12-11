@@ -2,8 +2,8 @@ import {
   categories,
   getCategory,
   getCategoryCount,
-  publications,
 } from '../data/publications.js'
+import { totalOutletCount } from '../data/directoryStats.js'
 import { divisions } from '../data/localPublications.js'
 import { divisionImages } from '../data/divisionImages.js'
 import {
@@ -334,7 +334,7 @@ export const seoRoutes = [
     categoryId: null,
     pageType: 'CollectionPage',
     title: 'All Bangla Newspapers (সকল বাংলা পত্রিকা) — Complete List',
-    description: `Browse ${publications.length} newspaper and media listings: Bangladeshi national and local papers, online news, TV, radio, e-papers, magazines and world press.`,
+    description: `Browse ${totalOutletCount} newspaper and media listings: Bangladeshi national and local papers, online news, TV, radio, e-papers, magazines and world press.`,
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: DEFAULT_OG_IMAGE_ALT,
