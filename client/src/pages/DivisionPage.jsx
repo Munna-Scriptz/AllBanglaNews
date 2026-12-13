@@ -5,6 +5,7 @@ import {
   getLocalDivision,
   getLocalPublicationsByDivision,
 } from '../data/publications'
+import { getDivisionCopy } from '../data/divisionSeo'
 import { divisionImages } from '../data/divisionImages'
 import CategoryNavigation from '../components/ui/CategoryNavigation'
 import PageHeader from '../components/ui/PageHeader'
@@ -21,6 +22,7 @@ export default function DivisionPage({ divisionId: fixedDivisionId }) {
   if (!division) return <NotFound />
 
   const image = divisionImages[division.id]
+  const copy = getDivisionCopy(division)
   const otherDivisions = divisions.filter((item) => item.id !== division.id)
   const coveredDistricts = division.districtsCovered
   const districtSummary =
@@ -31,8 +33,8 @@ export default function DivisionPage({ divisionId: fixedDivisionId }) {
   return (
     <>
       <PageHeader
-        title={`Local Newspapers in ${division.label} Division`}
-        description={`All regional and ${division.label} newspapers in one place. Browse ${division.items.length} local Bangla titles listed for ${division.label} Division, with direct links to each publisher's official website.`}
+        title={copy.heading}
+        description={copy.lead}
         category={{ ...category, meta: `${division.districts.length} districts` }}
         count={division.items.length}
         countLabel={division.items.length === 1 ? 'local title' : 'local titles'}
@@ -96,13 +98,14 @@ export default function DivisionPage({ divisionId: fixedDivisionId }) {
               </p>
 
               <p className="mt-4 text-[13px] leading-7 text-ink-soft/90">
-                This page collects the local titles currently listed in the
-                directory for {division.label} Division. The list covers{' '}
-                {coveredDistricts.length} of the division&apos;s{' '}
-                {division.districts.length} districts. Every card opens the
-                publisher&apos;s own website, and inclusion does not imply
-                endorsement.
+                {copy.intro}
               </p>
+
+              {division.localNote ? (
+                <p className="mt-3 text-[13px] leading-7 text-ink-soft/90">
+                  {division.localNote}
+                </p>
+              ) : null}
 
               <div className="mt-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">

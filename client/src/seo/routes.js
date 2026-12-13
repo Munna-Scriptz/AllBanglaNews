@@ -5,6 +5,7 @@ import {
 } from '../data/publications.js'
 import { totalOutletCount } from '../data/directoryStats.js'
 import { divisions } from '../data/localPublications.js'
+import { getDivisionCopy } from '../data/divisionSeo.js'
 import { divisionImages } from '../data/divisionImages.js'
 import {
   TOP_NEWSPAPERS_DATE_PUBLISHED,
@@ -105,7 +106,7 @@ const categorySeo = {
       `List of English newspapers in Bangladesh: all ${count} Bangladeshi English titles, with official links to The Daily Star, Dhaka Tribune and Financial Express.`,
   },
   tv: {
-    title: (count) => `Bangladesh TV Channel List – ${count} Channels & Live Links`,
+    title: 'TV Channels in Bangladesh – Live TV Guide & Schedule',
     heading: 'Television Channels in Bangladesh',
     intro:
       'This list of television channels in Bangladesh covers broadcasters with a public website or live news page, including 24-hour news services, state-owned television and general entertainment channels. Each link opens the broadcaster’s own site; the directory does not host or relay video.',
@@ -152,7 +153,7 @@ const categoryRoutes = categories
 
 const divisionRoutes = divisions.map((division) => {
   const image = divisionImages[division.id]
-  const districtList = division.districts.slice(0, 4).join(', ')
+  const copy = getDivisionCopy(division.id)
 
   return {
     id: `division-${division.id}`,
@@ -166,8 +167,8 @@ const divisionRoutes = divisions.map((division) => {
     },
     isDivision: true,
     pageType: 'CollectionPage',
-    title: `${division.label} Newspapers — All Regional ${division.label} Titles`,
-    description: `Browse regional and ${division.label} newspapers, including titles from ${districtList} and other ${division.label} Division districts.`,
+    title: copy.title,
+    description: copy.description,
     robots: INDEX_ROBOTS,
     image: absoluteUrl(image.src),
     imageAlt: image.alt,

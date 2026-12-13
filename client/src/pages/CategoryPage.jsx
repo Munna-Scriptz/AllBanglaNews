@@ -11,6 +11,7 @@ import PageHeader from '../components/ui/PageHeader'
 import SearchBar from '../components/ui/SearchBar'
 import NewspaperGrid from '../components/newspaper/NewspaperGrid'
 import CategoryGuide from '../components/seo/CategoryGuide'
+import TvChannelsOnAir from '../components/tv/TvChannelsOnAir'
 import { getCategorySeo } from '../seo/routes'
 
 export default function CategoryPage({ categoryId }) {
@@ -53,7 +54,7 @@ export default function CategoryPage({ categoryId }) {
       <section className="py-4" aria-label={`${pageTitle} directory`}>
         <div className="shell">
           <h2 className="sr-only">{pageTitle} list</h2>
-          <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <SearchBar
               id={`${categoryId}-search`}
               value={query}
@@ -74,6 +75,8 @@ export default function CategoryPage({ categoryId }) {
               } for “${query.trim()}”`
               : `${total} ${category.countLabel} in the directory`}
           </p>
+
+          {categoryId === 'tv' && <TvChannelsOnAir />}
 
           <div className="mt-4">
             {results.length > 0 ? (

@@ -8,6 +8,9 @@ import { localLogos } from './localLogos.js'
  * Links were checked against the publisher's own domain before being added.
  * Where a district has no verified local publication in this edition, it is
  * left out of the list rather than filled with an unverified website.
+ *
+ * `localNote` is an optional extra paragraph on the division page. It stays
+ * empty until there is verified local context to add.
  */
 
 export const divisions = [
@@ -15,6 +18,7 @@ export const divisions = [
     id: 'dhaka',
     label: 'Dhaka',
     banglaLabel: 'ঢাকা',
+    localNote: '',
     districts: [
       'Dhaka',
       'Gazipur',
@@ -35,6 +39,7 @@ export const divisions = [
     id: 'chattogram',
     label: 'Chattogram',
     banglaLabel: 'চট্টগ্রাম',
+    localNote: '',
     districts: [
       'Chattogram',
       "Cox's Bazar",
@@ -53,6 +58,7 @@ export const divisions = [
     id: 'rajshahi',
     label: 'Rajshahi',
     banglaLabel: 'রাজশাহী',
+    localNote: '',
     districts: [
       'Rajshahi',
       'Bogura',
@@ -68,6 +74,7 @@ export const divisions = [
     id: 'khulna',
     label: 'Khulna',
     banglaLabel: 'খুলনা',
+    localNote: '',
     districts: [
       'Khulna',
       'Bagerhat',
@@ -85,6 +92,7 @@ export const divisions = [
     id: 'barishal',
     label: 'Barishal',
     banglaLabel: 'বরিশাল',
+    localNote: '',
     districts: [
       'Barishal',
       'Barguna',
@@ -98,12 +106,14 @@ export const divisions = [
     id: 'sylhet',
     label: 'Sylhet',
     banglaLabel: 'সিলেট',
+    localNote: '',
     districts: ['Sylhet', 'Moulvibazar', 'Habiganj', 'Sunamganj'],
   },
   {
     id: 'rangpur',
     label: 'Rangpur',
     banglaLabel: 'রংপুর',
+    localNote: '',
     districts: [
       'Rangpur',
       'Dinajpur',
@@ -119,6 +129,7 @@ export const divisions = [
     id: 'mymensingh',
     label: 'Mymensingh',
     banglaLabel: 'ময়মনসিংহ',
+    localNote: '',
     districts: ['Mymensingh', 'Jamalpur', 'Netrokona', 'Sherpur'],
   },
 ]
