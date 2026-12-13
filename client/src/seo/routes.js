@@ -36,7 +36,7 @@ const categorySeo = {
     intro:
       "This Bangla newspaper list brings together the Bengali-language newspapers in Bangladesh, from national dailies such as Prothom Alo and Ittefaq to regional titles. Every entry links to the publisher's official website, where you can find today's news, archived reports and, where available, the e-paper edition.",
     description: (count) =>
-      `Browse the Bangla newspaper list of ${count} Bengali-language newspapers in Bangladesh, including Prothom Alo and Ittefaq, with official links and e-paper options.`,
+      `Browse the Bangla newspaper list of ${count} Bengali-language newspapers in Bangladesh, including Prothom Alo and Ittefaq, with official links and e-papers.`,
     imageAlt: 'Bangla newspaper list from All Bangla Newspapers',
   },
   local: {
@@ -70,10 +70,10 @@ const categorySeo = {
     intro:
       'This directory lists Bangladeshi magazines, weekly periodicals and specialist publications alongside the daily newspaper listings. Opening a title takes you to its official website or publisher page for current issues and archives.',
     description: (count) =>
-      `Browse ${count} Bangladeshi magazines and periodicals, including Computer Jagat, Kali O Kalam, Weekly Bangalee, Scientific Bangladesh and specialist publications.`,
+      `Browse ${count} Bangladeshi magazines and periodicals, including Computer Jagat, Kali O Kalam, Weekly Bangalee and Scientific Bangladesh.`,
   },
   agencies: {
-    title: 'News Agencies in Bangladesh & Worldwide (সংবাদ সংস্থা)',
+    title: 'News Agencies in Bangladesh & World: BSS, UNB, Reuters, AFP',
     heading: 'News Agencies in Bangladesh and Worldwide',
     intro:
       'Find a news agency in Bangladesh or compare international wire services that supply reporting to newspapers, broadcasters and websites. Each entry opens the organisation’s own site, where public reporting and subscriber services are described by the source.',
@@ -105,7 +105,7 @@ const categorySeo = {
       `List of English newspapers in Bangladesh: all ${count} Bangladeshi English titles, with official links to The Daily Star, Dhaka Tribune and Financial Express.`,
   },
   tv: {
-    title: (count) => `Television Channels in Bangladesh — ${count} TV Channels`,
+    title: (count) => `Bangladesh TV Channel List – ${count} Channels & Live Links`,
     heading: 'Television Channels in Bangladesh',
     intro:
       'This list of television channels in Bangladesh covers broadcasters with a public website or live news page, including 24-hour news services, state-owned television and general entertainment channels. Each link opens the broadcaster’s own site; the directory does not host or relay video.',
@@ -226,10 +226,9 @@ export const staticPageRoutes = [
     label: 'Daily Newspapers',
     categoryId: null,
     pageType: 'CollectionPage',
-    title:
-      'Bangladesh Daily Newspaper List — Daily Newspapers in Bangla & English',
+    title: 'Bangladesh Daily Newspaper List — Bangla & English Dailies',
     description:
-      'A curated Bangladesh daily newspaper list of daily-published Bangla and English newspapers, with official links, coverage notes and no circulation claims.',
+      'Bangladesh daily newspaper list: Bangla and English dailies with official website links and short coverage notes for each title.',
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Daily newspapers in Bangladesh — Bangla and English dailies',
@@ -246,8 +245,7 @@ export const staticPageRoutes = [
     label: 'Bangla Newspapers Around the World',
     categoryId: null,
     pageType: 'CollectionPage',
-    title:
-      'Bangla Newspapers Around the World – Global Bengali Newspaper Directory',
+    title: 'Bangla Newspapers Worldwide – India, USA, UK, Canada & More',
     description:
       'Discover Bengali newspapers around the world. Browse Bangla newspapers and online publications from India, USA, UK, Canada, UAE and other countries.',
     robots: INDEX_ROBOTS,
@@ -292,9 +290,9 @@ export const staticPageRoutes = [
       path: '/tv-channels',
     },
     pageType: 'WebPage',
-    title: "TV Guide Tonight in Bangladesh – Today's TV Schedule",
+    title: 'TV Guide Tonight in Bangladesh – Weekly TV Schedule',
     description:
-      "Find what's on TV tonight in Bangladesh. Browse today's television programme schedules, current shows, and upcoming programmes across Bangladeshi TV channels.",
+      "What's on TV tonight in Bangladesh: weekly programme times and categories for BTV, NTV, RTV, ATN Bangla and Maasranga TV.",
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'TV guide tonight in Bangladesh – today’s TV schedule',
@@ -308,7 +306,7 @@ export const staticPageRoutes = [
     categoryId: null,
     pageType: 'Article',
     ogType: 'article',
-    title: 'Top 10 Newspapers in Bangladesh (2026) | All Bangla Newspapers',
+    title: 'Top 10 Newspapers in Bangladesh (2026) – Bangla & English',
     description:
       'Explore 10 leading newspapers in Bangladesh, compare Bangla and English publications, discover their coverage and visit official websites.',
     robots: INDEX_ROBOTS,
@@ -334,7 +332,7 @@ export const seoRoutes = [
     categoryId: null,
     pageType: 'CollectionPage',
     title: 'All Bangla Newspapers (সকল বাংলা পত্রিকা) — Complete List',
-    description: `Browse ${totalOutletCount} newspaper and media listings: Bangladeshi national and local papers, online news, TV, radio, e-papers, magazines and world press.`,
+    description: `Bangladesh newspaper list: ${totalOutletCount} outlets — Bangla & English dailies, local papers, e-papers, TV, radio, magazines and online news with official links.`,
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: DEFAULT_OG_IMAGE_ALT,
