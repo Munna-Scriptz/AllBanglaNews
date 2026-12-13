@@ -1604,6 +1604,15 @@ export const formatProgrammeTime = (time) => {
   return `${hour12}:${String(minutes).padStart(2, '0')} ${suffix}`
 }
 
+/** Remaining time label for a programme that is currently airing. */
+export const formatProgrammeRemaining = (minutes) => {
+  if (minutes <= 0) return 'Ending soon'
+  if (minutes < 60) return `${minutes} min left`
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  return mins ? `${hours}h ${mins}m left` : `${hours}h left`
+}
+
 export const isOvernightProgramme = (programme) => {
   const start = parseProgrammeMinutes(programme.startTime)
   const end = parseProgrammeMinutes(programme.endTime)

@@ -3,21 +3,21 @@ import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { getPublicationsByCategory } from '../../data/publications'
 import {
-  formatProgrammeTime,
   getProgrammeStatus,
   getTvGuideDayIndex,
   getTvProgrammesForDay,
   isOvernightProgramme,
 } from '../../data/tvGuide'
+import NowCard from './NowCard'
 
 const ON_AIR_LIMIT = 5
 
 /**
- * Compact bridge from the TV channel directory to the live guide. The list is
+ * Bridge from the TV channel directory to the live guide. The cards are
  * intentionally client-only: "on air" depends on the reader's current time, so
- * prerendering a snapshot would show stale programmes. The guide link is in the
- * prerendered markup, and the same status helpers as /tv-guide decide what is
- * live in the browser.
+ * prerendering a snapshot would show stale programmes. The section heading and
+ * guide link are in the prerendered markup, and the same status helpers and
+ * NowCard component as /tv-guide decide what is live in the browser.
  */
 export default function TvChannelsOnAir() {
   const [now, setNow] = useState(null)
@@ -28,12 +28,12 @@ export default function TvChannelsOnAir() {
     return () => window.clearInterval(timer)
   }, [])
 
-  const channelNames = useMemo(
+  const channelById = useMemo(
     () =>
       new Map(
         getPublicationsByCategory('tv').map((channel) => [
           channel.id,
-          channel.name,
+          channel,
         ]),
       ),
     [],
@@ -67,12 +67,23 @@ export default function TvChannelsOnAir() {
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2
-            id="tv-channels-on-air-heading"
-            className="text-[18px] font-semibold tracking-[-0.03em] text-ink sm:text-[20px]"
-          >
-            On air now
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2
+              id="tv-channels-on-air-heading"
+              className="text-[18px] font-semibold tracking-[-0.03em] text-ink sm:text-[20px]"
+            >
+              On air now
+            </h2>
+            {onAir.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-red-700">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-red-600"
+                  aria-hidden="true"
+                />
+                {onAir.length} live
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-[11.5px] leading-5 text-muted">
             Up to five programmes airing right now, taken from the live TV guide.
           </p>
@@ -88,33 +99,20 @@ export default function TvChannelsOnAir() {
       </div>
 
       {onAir.length > 0 ? (
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {onAir.map(({ programme, dayIndex }) => (
-            <li key={`${dayIndex}-${programme.channelId}-${programme.startTime}`}>
+            <li key={`${dayIndex}-${programme.id}`}>
               <Link
                 to="/tv-guide"
-                className="group flex h-full flex-col rounded-[8px] border border-line bg-surface px-3 py-2.5 transition-colors hover:border-line-strong hover:bg-paper"
+                className="group block h-full rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <NowCard
-                  key={`${dayIndex}-${programme.id}`}
                   programme={programme}
                   channel={channelById.get(programme.channelId)}
                   now={now}
                   dayIndex={dayIndex}
+                  className="transition-[transform,border-color,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:border-line-strong group-hover:shadow-lift"
                 />
-                <span className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  On air
-                </span>
-                <span className="mt-1 text-[12.5px] font-semibold leading-snug text-ink transition-colors group-hover:text-accent">
-                  {programme.title}
-                </span>
-                <span className="mt-1 text-[11px] text-muted">
-                  {channelNames.get(programme.channelId) ?? programme.channelId}
-                  {' · '}
-                  {formatProgrammeTime(programme.startTime)}–
-                  {formatProgrammeTime(programme.endTime)}
-                </span>
               </Link>
             </li>
           ))}
