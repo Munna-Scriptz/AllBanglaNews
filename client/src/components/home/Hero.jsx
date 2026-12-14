@@ -9,6 +9,7 @@ import {
 import PublicationLogo from '../newspaper/PublicationLogo'
 import SearchBar from '../ui/SearchBar'
 import { totalOutletCount } from '../../data/directoryStats'
+import { LAST_VERIFIED, formatVerifiedDate } from '../../data/siteInfo'
 
 const quickSearches = ['Prothom Alo', 'The Daily Star', 'Bangla Tribune']
 const quickPicks = featuredPublications.slice(0, 3)
@@ -143,7 +144,6 @@ export default function Hero({ query, onQueryChange, onSearch }) {
             </div>
 
             {/* Directory statistics */}
-
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-6 sm:gap-x-6">
               <div className="flex items-baseline gap-1.5">
                 <span className="text-base font-bold tabular-nums tracking-tight text-accent sm:text-lg">
@@ -175,7 +175,10 @@ export default function Hero({ query, onQueryChange, onSearch }) {
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                 <span className="text-[10px] font-medium tracking-wide text-muted sm:text-[11px]">
-                  Free to browse
+                  Last verified:{' '}
+                  <time dateTime={LAST_VERIFIED} className="tabular-nums">
+                    {formatVerifiedDate()}
+                  </time>
                 </span>
               </div>
             </div>
