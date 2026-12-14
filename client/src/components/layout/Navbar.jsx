@@ -17,6 +17,7 @@ import {
 import { cn } from '../../utils/helpers'
 import PublicationLogo from '../newspaper/PublicationLogo'
 import Brand from '../ui/Brand'
+import EmptyState from '../ui/EmptyState'
 import MobileMenu from './MobileMenu'
 
 const divisionLinks = getLocalPublicationsByDivision()
@@ -51,7 +52,7 @@ function SearchPopover({ onClose }) {
     event.preventDefault()
     const value = term.trim()
     if (!value) return
-    navigate(`/?q=${encodeURIComponent(value)}#directory`)
+    navigate('/#directory')
     onClose()
   }
 
@@ -140,21 +141,23 @@ function SearchPopover({ onClose }) {
             ))}
           </ul>
         ) : (
-          <p className="px-2 py-5 text-[12px] leading-5 text-muted">
-            No publications match &ldquo;{term.trim()}&rdquo;. Try a different
-            name or category.
-          </p>
+          <EmptyState
+            size="compact"
+            className="mx-1 my-2 border-0 bg-transparent px-2 py-5"
+            title="No results found"
+            description={`Nothing matches “${term.trim()}”. Try a different name or spelling.`}
+          />
         )}
       </div>
 
-      {isSearching && (
+      {isSearching && results.length > 0 && (
         <div className="border-t border-line p-2">
           <button
             type="button"
             onClick={handleSubmit}
             className="flex w-full items-center justify-between rounded-md bg-paper px-3 py-2.5 text-[11.5px] font-medium text-ink transition-colors hover:bg-tint"
           >
-            <span>View all results for &ldquo;{term.trim()}&rdquo;</span>
+            <span>Browse the full directory</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
           </button>
         </div>

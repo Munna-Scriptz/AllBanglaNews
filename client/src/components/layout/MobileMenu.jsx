@@ -6,7 +6,6 @@ import {
   getCategoryCount,
   getLocalPublicationsByDivision,
 } from '../../data/publications'
-import { totalOutletCount } from '../../data/directoryStats'
 import { cn } from '../../utils/helpers'
 import Brand from '../ui/Brand'
 import CategoryIcon from '../ui/CategoryIcon'
@@ -73,7 +72,7 @@ export default function MobileMenu({ open, onClose }) {
         aria-modal="true"
         aria-label="Mobile navigation"
         className={cn(
-          'absolute inset-y-0 right-0 flex w-full max-w-[350px] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-200 ease-out',
+          'absolute inset-y-0 right-0 flex w-full max-w-[320px] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-200 ease-out',
           open ? 'translate-x-0' : 'translate-x-full',
         )}
       >
@@ -157,7 +156,7 @@ export default function MobileMenu({ open, onClose }) {
             </NavLink>
           ))}
 
-          <div className="mt-6 border-t border-line pt-5">
+          <div className="pt-4">
             <p className="eyebrow mb-3">
               <span className="eyebrow-dot" aria-hidden="true" />
               Divisions

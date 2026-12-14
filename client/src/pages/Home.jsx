@@ -14,13 +14,9 @@ export default function Home() {
   const query = searchParams.get('q') ?? ''
   const isSearching = query.trim().length > 0
 
-  const updateQuery = (value) => {
+  const clearQuery = () => {
     const nextParams = new URLSearchParams(searchParams)
-    if (value.trim()) {
-      nextParams.set('q', value)
-    } else {
-      nextParams.delete('q')
-    }
+    nextParams.delete('q')
     setSearchParams(nextParams, { replace: true })
   }
 
@@ -34,11 +30,7 @@ export default function Home() {
 
   return (
     <>
-      <Hero
-        query={query}
-        onQueryChange={updateQuery}
-        onSearch={scrollToDirectory}
-      />
+      <Hero />
 
       <section
         className="border-b border-line md:py-6 py-4"
@@ -61,7 +53,7 @@ export default function Home() {
         </div>
       </section>
 
-      <DirectoryExplorer query={query} onClear={() => updateQuery('')} />
+      <DirectoryExplorer query={query} onClear={clearQuery} />
 
       {!isSearching && (
         <>

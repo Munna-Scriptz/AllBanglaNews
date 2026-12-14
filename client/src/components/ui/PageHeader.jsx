@@ -50,7 +50,7 @@ export default function PageHeader({
               News directory
             </p>
 
-            <h1 className="xl:mt-3 text-[30px] font-semibold leading-[1.06] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[50px]">
+            <h1 className="xl:mt-3 text-[26px] font-semibold leading-[1.06] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[50px]">
               {title}
             </h1>
 
