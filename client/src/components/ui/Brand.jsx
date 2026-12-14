@@ -18,30 +18,17 @@ export default function Brand({
       onClick={onClick}
       aria-label="All Bangla Newspapers — Bangladesh News Directory, home"
       className={cn(
-        'group inline-flex shrink-0 items-center gap-2.5 rounded-sm',
+        'group inline-flex shrink-0 items-center sm:gap-2.5 gap-1.5',
         className,
       )}
     >
-      <span
-        className={cn(
-          'grid h-9 w-9 place-items-center rounded-[5px] transition-colors duration-200',
-          isDark ? 'bg-paper' : 'bg-ink',
-        )}
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 32 32" className="h-9 w-9" fill="none">
-          <path
-            d="M9 9.5h14M9 15h16M9 20.5h11"
-            className={cn(
-              'transition-colors duration-200',
-              isDark ? 'stroke-ink' : 'stroke-paper',
-            )}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="23.5" cy="23" r="2.4" className="fill-accent" />
-        </svg>
-      </span>
+      <img
+        src="/logo-512.png"
+        alt="All Bangla Newspapers - Bangladesh Newspaper Directory"
+        width={36}
+        height={36}
+        className="h-7.5 w-7.5 shrink-0 object-contain sm:h-9 sm:w-9"
+      />
 
       <span className="flex min-w-0 flex-col justify-center">
         <span

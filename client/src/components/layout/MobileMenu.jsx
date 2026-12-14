@@ -77,41 +77,35 @@ export default function MobileMenu({ open, onClose }) {
           open ? 'translate-x-0' : 'translate-x-full',
         )}
       >
-        <div className="flex h-[70px] shrink-0 items-center justify-between border-b border-line px-5">
-          <Brand onClick={onClose} />
+        <div className="flex items-center gap-2 border-b border-line p-2">
+          <div className="min-w-0 flex-1">
+            <SearchBar
+              id="mobile-search"
+              value={term}
+              onChange={setTerm}
+              onSubmit={handleSearch}
+              placeholder="Search publications..."
+              label="Search publications"
+              showButton
+              buttonLabel="Go"
+            />
+          </div>
+
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="grid h-9 w-9 place-items-center rounded-md border border-line bg-surface text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
+            className="flex h-12 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition-all duration-200 hover:border-line-strong hover:bg-surface-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 active:scale-[0.97]"
           >
-            <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+            <X className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="border-b border-line px-5 py-4">
-          <SearchBar
-            id="mobile-search"
-            value={term}
-            onChange={setTerm}
-            onSubmit={handleSearch}
-            placeholder="Search publications..."
-            label="Search publications"
-            showButton
-            buttonLabel="Go"
-          />
-        </div>
-
         <nav
-          className="flex-1 overflow-y-auto px-5 py-5"
+          className="flex-1 overflow-y-auto px-4 pb-4"
           aria-label="Mobile primary"
         >
-          <p className="eyebrow mb-3">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            Browse the directory
-          </p>
-
           <NavLink
             to="/"
             end
@@ -205,13 +199,6 @@ export default function MobileMenu({ open, onClose }) {
             </div>
           </div>
         </nav>
-
-        <div className="shrink-0 border-t border-line px-5 py-4">
-          <p className="text-[11px] leading-5 text-muted">
-            {totalOutletCount} unique outlets indexed. Every link opens the
-            publisher&apos;s official website.
-          </p>
-        </div>
       </div>
     </div>
   )
