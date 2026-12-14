@@ -8,7 +8,11 @@ export default function PageHeader({
   count,
   countLabel,
   parent,
+  meta,
+  breadcrumbLabel,
 }) {
+  const metaLabel = meta ?? category?.meta
+
   return (
     <header className="border-b border-line bg-surface">
       <div className="shell py-4">
@@ -37,8 +41,11 @@ export default function PageHeader({
                 </li>
               </>
             )}
-            <li aria-current="page" className="text-ink-soft">
-              {title}
+            <li
+              aria-current="page"
+              className="min-w-0 max-w-[80%] truncate text-ink-soft"
+            >
+              {breadcrumbLabel ?? title}
             </li>
           </ol>
         </nav>
@@ -63,10 +70,10 @@ export default function PageHeader({
                 {count} {countLabel}
               </span>
 
-              {category?.meta && (
+              {metaLabel && (
                 <>
                   <span aria-hidden="true" className="text-line-strong">/</span>
-                  <span>{category.meta}</span>
+                  <span>{metaLabel}</span>
                 </>
               )}
             </div>

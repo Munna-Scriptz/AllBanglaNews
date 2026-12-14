@@ -2,10 +2,14 @@ import { useMemo, useState } from 'react'
 import { ArrowRight, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import {
-  categories,
   getLocalPublicationsByDivision,
   getPublicationsByCategory,
 } from '../../data/publications'
+import {
+  browseCategories,
+  DAILY_NAV_ID,
+  getNavigationPublications,
+} from '../../data/navigation'
 import NewspaperGrid from '../newspaper/NewspaperGrid'
 
 const PAGE_SIZE = 12
@@ -20,7 +24,7 @@ const viewAllLabels = {
   international: 'View all international publications',
   radio: 'View all radio stations',
   magazines: 'View all magazines',
-  business: 'View all business and finance publications',
+  [DAILY_NAV_ID]: 'View all daily newspapers',
   'news-agencies': 'View all news agencies',
 }
 
@@ -30,6 +34,9 @@ const viewAllLabels = {
  * represent all of Bangladesh rather than only the first district.
  */
 const getCategoryItems = (categoryId) => {
+  const curatedItems = getNavigationPublications(categoryId)
+  if (curatedItems) return curatedItems
+
   const items = getPublicationsByCategory(categoryId)
 
   if (categoryId !== 'local') return items
@@ -65,7 +72,7 @@ function CategorySection({ category }) {
     >
       <div className="shell">
         <div className="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-6">
-          <div className="min-w-0 max-w-3xl border-l-3 border-accent/60 pl-4 sm:pl-5">
+          <div className="min-w-0 max-w-3xl border-l-3 border-accent/60 pl-2 sm:pl-4">
             <h2
               id={headingId}
               className="text-[22px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink min-[480px]:text-[25px] sm:text-[30px]"
@@ -128,7 +135,7 @@ function CategorySection({ category }) {
 export default function CategoryShowcase() {
   return (
     <div>
-      {categories
+      {browseCategories
         .filter((category) => category.id !== 'all')
         .map((category) => (
           <CategorySection key={category.id} category={category} />

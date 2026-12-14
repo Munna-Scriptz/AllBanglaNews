@@ -1,6 +1,9 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { categories, getCategoryCount } from '../../data/publications'
+import {
+  browseCategories,
+  getNavigationCount,
+} from '../../data/navigation'
 import { cn } from '../../utils/helpers'
 import CategoryIcon from './CategoryIcon'
 
@@ -13,8 +16,8 @@ export default function CategoryNavigation({
   className,
 }) {
   const items = includeAll
-    ? categories
-    : categories.filter((category) => category.id !== 'all')
+    ? browseCategories
+    : browseCategories.filter((category) => category.id !== 'all')
 
   if (variant === 'cards') {
     return (
@@ -27,14 +30,16 @@ export default function CategoryNavigation({
       >
         {items.map((category) => {
           const isActive = activeId === category.id
-          const count = getCategoryCount(category.id)
+          const count = getNavigationCount(category.id)
 
           return (
 
             <Link
               key={category.id}
               to={category.path}
-              onClick={() => onSelect?.(category.id)}
+              onClick={
+                category.linkOnly ? undefined : () => onSelect?.(category.id)
+              }
               className={cn(
                 'group relative flex min-h-[64px] w-fit shrink-0 snap-start flex-row items-center gap-2.5 rounded-[10px] border p-2.5 transition-all duration-200 sm:min-h-[88px] sm:flex-col sm:items-stretch sm:justify-between sm:gap-2 sm:p-3.5',
                 isActive
@@ -131,7 +136,7 @@ export default function CategoryNavigation({
     >
       {items.map((category) => {
         const isActive = activeId === category.id
-        const count = getCategoryCount(category.id)
+        const count = getNavigationCount(category.id)
 
         const content = (
           <>
@@ -159,7 +164,7 @@ export default function CategoryNavigation({
             : 'border-[#DEDAD1] bg-white text-[#48453F] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[#AAA59A] hover:bg-[#F4F2ED] hover:text-[#171918]',
         )
 
-        if (onSelect) {
+        if (onSelect && !category.linkOnly) {
           return (
             <button
               key={category.id}

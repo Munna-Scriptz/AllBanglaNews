@@ -9,7 +9,6 @@ import {
   X,
 } from 'lucide-react'
 import {
-  categories,
   featuredPublications,
   getLocalPublicationsByDivision,
   searchPublications,
@@ -22,16 +21,21 @@ import MobileMenu from './MobileMenu'
 
 const divisionLinks = getLocalPublicationsByDivision()
 
+// Hand-ordered primary navigation. Edit this list directly to change the
+// desktop nav order; it intentionally does not follow the category data.
 const navItems = [
   { label: 'Home', to: '/', end: true },
+  { label: 'Bangla', title: 'All Bangla Newspapers', to: '/bangla-newspapers' },
+  { label: 'English', title: 'All English Newspapers', to: '/english-newspapers' },
+  { label: 'Daily', title: 'Daily Newspapers', to: '/daily-newspapers' },
+  { label: 'E-Paper', to: '/e-paper' },
+  { label: 'TV', title: 'TV Channels', to: '/tv-channels' },
+  { label: 'Online', title: 'Online News', to: '/online-news' },
+  { label: 'International', to: '/international' },
+  { label: 'Radio', title: 'Radio Stations', to: '/radio' },
+  { label: 'Magazines', to: '/magazines' },
+  { label: 'Agencies', title: 'News Agencies', to: '/news-agencies' },
   { label: 'Divisions', dropdown: true },
-  ...categories
-    .filter((category) => category.id !== 'all' && category.id !== 'local')
-    .map((category) => ({
-      label: category.shortLabel,
-      title: category.label,
-      to: category.path,
-    })),
 ]
 
 function SearchPopover({ onClose }) {
@@ -281,7 +285,7 @@ export default function Navbar() {
                     </button>
 
                     {divisionsOpen && (
-                      <div className="absolute left-0 top-full z-50 mt-2 w-[330px] rounded-[10px] border border-line bg-surface p-2.5 shadow-[0_24px_60px_-25px_rgba(24,25,22,0.35)]">
+                      <div className="absolute -left-50 top-full z-50 mt-2 w-[330px] rounded-[10px] border border-line bg-surface p-2.5 shadow-[0_24px_60px_-25px_rgba(24,25,22,0.35)]">
                         <div className="flex items-center justify-between gap-2 px-2 pb-2">
                           <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
                             Local newspapers by division

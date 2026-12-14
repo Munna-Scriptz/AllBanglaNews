@@ -1,13 +1,9 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import {
-  categories,
-  getCategoryCount,
-} from '../../data/publications'
-
-const browseCategories = categories.filter(
-  (category) => category.id !== 'all',
-)
+  browseCategories,
+  getNavigationCount,
+} from '../../data/navigation'
 
 const steps = [
   {
@@ -92,31 +88,33 @@ export default function DirectoryGuide() {
             </h3>
 
             <ul className="mt-3 divide-y divide-line border-y border-line">
-              {browseCategories.map((category) => (
-                <li key={category.id}>
-                  <Link
-                    to={category.path}
-                    className="group flex items-start justify-between gap-4 py-3 transition-colors hover:text-accent"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-[12.5px] font-medium leading-5 text-ink transition-colors group-hover:text-accent">
-                        {category.label}
+              {browseCategories
+                .filter((category) => category.id !== 'all')
+                .map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      to={category.path}
+                      className="group flex items-start justify-between gap-4 py-3 transition-colors hover:text-accent"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[12.5px] font-medium leading-5 text-ink transition-colors group-hover:text-accent">
+                          {category.label}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] leading-4 text-muted">
+                          {category.description}
+                        </span>
                       </span>
-                      <span className="mt-0.5 block text-[11px] leading-4 text-muted">
-                        {category.description}
+                      <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[10px] font-medium tabular-nums text-muted">
+                        {getNavigationCount(category.id)}
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
                       </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[10px] font-medium tabular-nums text-muted">
-                      {getCategoryCount(category.id)}
-                      <ArrowRight
-                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                    </Link>
+                  </li>
+                ))}
             </ul>
 
             <h3 className="mt-8 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">

@@ -1,9 +1,10 @@
 import { ArrowUp, ArrowUpRight, CodeXml } from 'lucide-react'
 import { Link } from 'react-router'
+import { categories } from '../../data/publications'
 import {
-  categories,
-  getCategoryCount,
-} from '../../data/publications'
+  browseCategories,
+  getNavigationCount,
+} from '../../data/navigation'
 import { totalOutletCount } from '../../data/directoryStats'
 import {
   SITE_GITHUB_URL,
@@ -31,12 +32,12 @@ const exploreLinks = [
   { label: 'Privacy', to: '/privacy' },
 ]
 
-const categoryLinks = categories
+const categoryLinks = browseCategories
   .filter((category) => category.id !== 'all')
   .map((category) => ({
     label: category.label,
     to: category.path,
-    count: getCategoryCount(category.id),
+    count: getNavigationCount(category.id),
   }))
 
 export default function Footer() {

@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { ArrowUpRight, House, MapPin, X } from 'lucide-react'
+import { getLocalPublicationsByDivision } from '../../data/publications'
 import {
-  categories,
-  getCategoryCount,
-  getLocalPublicationsByDivision,
-} from '../../data/publications'
+  browseCategories,
+  getNavigationCount,
+} from '../../data/navigation'
 import { cn } from '../../utils/helpers'
-import Brand from '../ui/Brand'
 import CategoryIcon from '../ui/CategoryIcon'
 import SearchBar from '../ui/SearchBar'
 
-const navCategories = categories.filter((category) => category.id !== 'all')
+const navCategories = browseCategories.filter(
+  (category) => category.id !== 'all',
+)
 const divisionLinks = getLocalPublicationsByDivision()
 
 export default function MobileMenu({ open, onClose }) {
@@ -146,7 +147,7 @@ export default function MobileMenu({ open, onClose }) {
                 {category.label}
               </span>
               <span className="flex items-center gap-2 text-[11px] font-medium text-muted">
-                {getCategoryCount(category.id)}
+                {getNavigationCount(category.id)}
                 <ArrowUpRight
                   className="h-3 w-3 text-muted"
                   strokeWidth={1.8}

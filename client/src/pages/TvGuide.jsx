@@ -412,10 +412,10 @@ export default function TvGuide() {
                 <span className="eyebrow-dot" aria-hidden="true" />
                 Bangladesh&apos;s dedicated TV guide
               </p>
-              <h1 className="mt-3 max-w-4xl text-[32px] font-semibold leading-[1.08] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[48px]">
+              <h1 className="mt-3 max-w-4xl text-[26px] font-semibold leading-[1.08] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[48px]">
                 TV Guide Tonight – What&apos;s On TV in Bangladesh
               </h1>
-              <p className="mt-4 max-w-3xl text-[13.5px] leading-[1.5] text-ink-soft/90 md:text-[14.5px] md:leading-7">
+              <p className="mt-2 max-w-3xl text-[11px] leading-[1.5] text-ink-soft/90 md:text-[14.5px] md:leading-7">
                 Explore today&apos;s television schedules across Bangladesh. Discover
                 what&apos;s airing now, tonight&apos;s programmes, and upcoming shows
                 across popular Bangladeshi TV channels.

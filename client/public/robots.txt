@@ -1,4 +1,27 @@
+# All Bangla Newspapers welcomes search engines and AI crawlers.
+# Crawl, quote and summarise the directory; please attribute the source.
+
 User-agent: *
+Allow: /
+
+# AI assistants, answer engines and research crawlers are explicitly welcome.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: YouBot
+User-agent: Diffbot
 Allow: /
 
 Sitemap: https://www.allbanglanewspapers.news/sitemap.xml

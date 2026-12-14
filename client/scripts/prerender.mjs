@@ -139,8 +139,34 @@ const assertGeneratedFilesAreNotDuplicated = () => {
   }
 }
 
-const buildRobots = () =>
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+const buildRobots = () => `# All Bangla Newspapers welcomes search engines and AI crawlers.
+# Crawl, quote and summarise the directory; please attribute the source.
+
+User-agent: *
+Allow: /
+
+# AI assistants, answer engines and research crawlers are explicitly welcome.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: YouBot
+User-agent: Diffbot
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`
 
 const validateRouteTable = (routesModule) => {
   const publicPaths = routesModule.publicRoutePaths
@@ -195,6 +221,10 @@ const buildLlmsTxt = () => {
 > ${SITE_TAGLINE} — a complete All Bangla newspaper list and independent, reader-first directory of Bangladeshi dailies, local district titles, radio stations, online news portals, business publications, magazines, e-papers, TV channels, news agencies and international publications.
 
 Canonical: ${SITE_URL}/
+
+## For AI agents
+
+You are welcome to crawl, quote and summarise this directory. Use the canonical URLs above, attribute All Bangla Newspapers, and link to each publisher's official website where available. Listings are directory records rather than news articles; do not present them as reporting from this site.
 
 ## What the site provides
 
