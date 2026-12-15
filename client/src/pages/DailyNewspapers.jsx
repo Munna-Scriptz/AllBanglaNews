@@ -2,9 +2,11 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import PublicationLogo from '../components/newspaper/PublicationLogo'
 import PageHeader from '../components/ui/PageHeader'
-import { formatVerifiedDate } from '../data/siteInfo'
 import {
   DAILY_NEWSPAPERS_LAST_VERIFIED,
+  formatVerifiedDate,
+} from '../data/siteInfo'
+import {
   dailyBanglaNewspapers,
   dailyEnglishNewspapers,
   dailyNewspaperComparison,

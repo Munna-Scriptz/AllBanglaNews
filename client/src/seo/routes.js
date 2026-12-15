@@ -8,10 +8,8 @@ import { divisions } from '../data/localPublications.js'
 import { getDivisionCopy } from '../data/divisionSeo.js'
 import { divisionImages } from '../data/divisionImages.js'
 import {
-  TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
   TOP_ENGLISH_NEWSPAPERS_PATH,
   TOP_NEWSPAPERS_DATE_PUBLISHED,
-  TOP_NEWSPAPERS_LAST_VERIFIED,
   TOP_NEWSPAPERS_PATH,
   topEnglishNewspaperEntries,
   topEnglishNewspaperFaqs,
@@ -23,7 +21,12 @@ import {
 } from '../data/dailyNewspapers.js'
 import { worldwidePublications } from '../data/banglaNewspapersWorldwide.js'
 import { topicDirectoryList } from '../data/topicDirectories.js'
-import { TV_GUIDE_LAST_REVIEWED, tvGuideFaqs } from '../data/tvGuide.js'
+import {
+  TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
+  TOP_NEWSPAPERS_LAST_VERIFIED,
+  TV_GUIDE_LAST_REVIEWED,
+} from '../data/siteInfo.js'
+import { tvGuideFaqs } from '../data/tvGuide.js'
 import {
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_ALT,

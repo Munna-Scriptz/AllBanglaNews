@@ -1,4 +1,5 @@
 import { publications } from './publications.js'
+import { TOPIC_DIRECTORIES_LAST_REVIEWED } from './siteInfo.js'
 
 /**
  * Curated topic directories for specialist and subject-section coverage.
@@ -15,8 +16,6 @@ import { publications } from './publications.js'
  * saved under /logos/topics/. Outlets without a verified logo fall back to the
  * typographic tile rendered by PublicationLogo.
  */
-
-export const TOPIC_DIRECTORIES_LAST_REVIEWED = '2026-12-11'
 
 export const ENTERTAINMENT_PATH = '/entertainment-news'
 export const SPORTS_PATH = '/sports-newspapers'

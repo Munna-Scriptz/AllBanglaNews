@@ -1,4 +1,4 @@
-export const WORLDWIDE_LAST_VERIFIED = '2026-12-04'
+import { WORLDWIDE_LAST_VERIFIED } from './siteInfo.js'
 
 /**
  * Curated Bengali-language newspapers and publications based outside

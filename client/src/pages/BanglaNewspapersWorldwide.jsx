@@ -2,13 +2,15 @@
 import { Link } from 'react-router'
 import { ArrowRight, ArrowUpRight, ChevronRight, Search, X } from 'lucide-react'
 import {
-  WORLDWIDE_LAST_VERIFIED,
   getWorldwidePublicationsByCountry,
   internationalBengaliMedia,
   worldwideCountries,
   worldwidePublications,
 } from '../data/banglaNewspapersWorldwide'
-import { formatVerifiedDate } from '../data/siteInfo'
+import {
+  WORLDWIDE_LAST_VERIFIED,
+  formatVerifiedDate,
+} from '../data/siteInfo'
 
 const normalize = (value) =>
   String(value ?? '')

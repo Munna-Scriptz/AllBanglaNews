@@ -2142,7 +2142,7 @@ export const expandedPublications = [
     "id": "exp-radiotarunno-com",
     "name": "Radio Tarunno",
     "logo": null,
-    "website": "https://radiotarunno.com/",
+    "website": "https://tarunno.com/",
     "category": "radio",
     "language": "Bangla",
     "description": "A Bangladeshi radio station or community broadcaster.",

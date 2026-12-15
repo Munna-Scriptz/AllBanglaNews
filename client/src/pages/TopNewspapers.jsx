@@ -2,10 +2,12 @@ import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import PublicationLogo from '../components/newspaper/PublicationLogo'
 import PageHeader from '../components/ui/PageHeader'
-import { formatVerifiedDate } from '../data/siteInfo'
 import {
   TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
   TOP_NEWSPAPERS_LAST_VERIFIED,
+  formatVerifiedDate,
+} from '../data/siteInfo'
+import {
   choosingFactors,
   comparisonFactors,
   rankingFactors,

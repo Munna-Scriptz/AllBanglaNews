@@ -10,9 +10,6 @@
 export const TV_GUIDE_TIME_ZONE = 'Asia/Dhaka'
 export const TV_GUIDE_LOCALE = 'en-BD'
 
-// Date the weekly guide data and page copy were last reviewed.
-export const TV_GUIDE_LAST_REVIEWED = '2026-12-09'
-
 /**
  * Weekday values follow the JavaScript Date.getDay() convention used by the
  * source data: 0 = Sunday through 6 = Saturday.
