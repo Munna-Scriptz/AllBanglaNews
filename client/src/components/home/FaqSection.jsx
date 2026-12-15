@@ -11,7 +11,7 @@ import {
   totalOutletCount,
 } from '../../data/directoryStats'
 
-const categoryCount = categories.filter((category) => category.id !== 'all').length
+const categoryCount = categories.length
 const publicationCount = publications.filter(
   (publication) => publication.category !== 'radio',
 ).length

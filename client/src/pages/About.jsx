@@ -4,7 +4,7 @@ import { categories } from '../data/publications'
 import { totalOutletCount } from '../data/directoryStats'
 import { SITE_GITHUB_URL, SITE_REPO_URL } from '../seo/site'
 
-const categoryCount = categories.filter((category) => category.id !== 'all').length
+const categoryCount = categories.length
 
 export default function About() {
   return (

@@ -116,7 +116,7 @@ export default function Hero() {
 
                 <div className="flex shrink-0 items-baseline gap-1.5">
                   <span className="text-base font-bold tabular-nums tracking-tight text-accent sm:text-lg">
-                    {categories.length - 1}
+                    {categories.length}
                   </span>
                   <span className="text-[10px] font-medium tracking-wide text-muted sm:text-[11px]">
                     Categories

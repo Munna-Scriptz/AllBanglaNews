@@ -77,7 +77,7 @@ export default function Footer() {
             <div className="mt-5 flex items-center gap-4 text-[10px] font-medium uppercase tracking-[0.13em] text-white/55">
               <span>{totalOutletCount} outlets</span>
               <span className="h-3 w-px bg-white/15" aria-hidden="true" />
-              <span>{categories.length - 1} categories</span>
+              <span>{categories.length} categories</span>
             </div>
           </div>
 
