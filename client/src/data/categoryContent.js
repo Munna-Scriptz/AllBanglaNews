@@ -204,6 +204,11 @@ export const categoryContent = {
     ],
     related: [
       {
+        label: 'Top 10 English newspapers in Bangladesh',
+        to: '/top-english-newspapers-in-bangladesh',
+        description: 'A short list of major English daily names and official links.',
+      },
+      {
         label: 'Browse all Bangla newspapers',
         to: '/bangla-newspapers',
         description: 'The Bengali-language press, alongside this English list.',

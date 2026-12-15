@@ -10,7 +10,7 @@ import DivisionPage from './pages/DivisionPage'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Privacy from './pages/Privacy'
-import TopNewspapers from './pages/TopNewspapers'
+import TopNewspapers, { TopEnglishNewspapers } from './pages/TopNewspapers'
 import DailyNewspapers from './pages/DailyNewspapers'
 import BanglaNewspapersWorldwide from './pages/BanglaNewspapersWorldwide'
 import TvGuide from './pages/TvGuide'
@@ -30,6 +30,7 @@ const staticPageComponents = {
   privacy: <Privacy />,
   'daily-newspapers': <DailyNewspapers />,
   'top-newspapers': <TopNewspapers />,
+  'top-english-newspapers': <TopEnglishNewspapers />,
   'bangla-newspapers-worldwide': <BanglaNewspapersWorldwide />,
   ...topicPageComponents,
   'tv-guide': <TvGuide />,

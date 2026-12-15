@@ -15,6 +15,9 @@ export const TOP_NEWSPAPERS_PATH = '/top-newspapers-in-bangladesh'
 export const TOP_NEWSPAPERS_DATE_PUBLISHED = '2026-11-21'
 export const TOP_NEWSPAPERS_LAST_VERIFIED = '2026-11-27'
 
+export const TOP_ENGLISH_NEWSPAPERS_PATH = '/top-english-newspapers-in-bangladesh'
+export const TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED = '2026-12-15'
+
 const byId = new Map(
   publications.map((publication) => [publication.id, publication]),
 )
@@ -463,4 +466,34 @@ export const topNewspaperFaqs = [
     answer:
       'No. The Daily Ittefaq, whose first issue appeared in 1949, is the oldest title in this selection, but older Bangladeshi publications exist and the country’s press history reaches back further. This list is a reading guide to ten notable national dailies, not a chronology of the industry.',
   },
+]
+
+export const topEnglishNewspapers = [
+  { id: 'the-daily-star', note: 'National English daily covering politics, business and world affairs.', founded: '1991' },
+  { id: 'dhaka-tribune', note: 'English daily for Bangladesh news, policy, culture and sport.', founded: null },
+  { id: 'financial-express', note: 'English daily focused on markets, economy and business policy.', founded: null },
+  { id: 'daily-sun', note: 'English daily with national, city, business and lifestyle sections.', founded: null },
+  { id: 'new-age', note: 'English daily covering politics, public affairs and opinion.', founded: null },
+  { id: 'the-independent', note: 'English daily reporting national affairs, politics and culture.', founded: null },
+  { id: 'business-standard', note: 'English business newspaper covering economy, markets and companies.', founded: null },
+  { id: 'daily-observer', note: 'English daily with national news, business and features.', founded: null },
+  { id: 'bangladesh-post', note: 'English daily covering national news, diplomacy and business.', founded: null },
+  { id: 'the-new-nation', note: 'English daily from Dhaka with politics, diplomacy and opinion.', founded: null },
+]
+
+const buildTopEnglishEntry = ({ id, note, founded }) => {
+  const publication = byId.get(id)
+  const topEntry = topNewspapers.find((entry) => entry.publicationId === id)
+  if (!publication) return null
+  const epaperUrl = publication.epaperUrl || (publication.epaper ? publication.website : null)
+  return { id, publication, note, founded: founded ?? topEntry?.established ?? null, epaperUrl, epaperLabel: epaperUrl ? 'E-paper' : null }
+}
+
+export const topEnglishNewspaperEntries = topEnglishNewspapers.map(buildTopEnglishEntry).filter(Boolean)
+
+export const topEnglishNewspaperFaqs = [
+  { question: 'What are the top 10 English newspapers in Bangladesh?', answer: 'This page lists ten major English dailies: The Daily Star, Dhaka Tribune, The Financial Express, Daily Sun, New Age, The Independent, The Business Standard, The Daily Observer, Bangladesh Post and The New Nation. It is an editorial selection, not a circulation ranking.' },
+  { question: 'Which is the best English newspaper in Bangladesh?', answer: 'There is no single official answer. The Daily Star is a common starting point for national coverage, while The Financial Express and The Business Standard focus more on business and economy. The best choice depends on the sections you read.' },
+  { question: 'Which English newspaper is best for business news in Bangladesh?', answer: 'For business and markets, start with The Financial Express or The Business Standard. For broader national news alongside business, The Daily Star and Dhaka Tribune are also useful English dailies.' },
+  { question: 'Where can I see all English newspaper names in Bangladesh?', answer: 'Use the complete English newspapers directory for the full list. This page is a short top-10 guide with names, official links and key details such as e-paper availability.' },
 ]

@@ -8,9 +8,13 @@ import { divisions } from '../data/localPublications.js'
 import { getDivisionCopy } from '../data/divisionSeo.js'
 import { divisionImages } from '../data/divisionImages.js'
 import {
+  TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
+  TOP_ENGLISH_NEWSPAPERS_PATH,
   TOP_NEWSPAPERS_DATE_PUBLISHED,
   TOP_NEWSPAPERS_LAST_VERIFIED,
   TOP_NEWSPAPERS_PATH,
+  topEnglishNewspaperEntries,
+  topEnglishNewspaperFaqs,
   topNewspapers,
 } from '../data/topNewspapers.js'
 import {
@@ -300,29 +304,57 @@ export const staticPageRoutes = [
     faqs: tvGuideFaqs,
     dateModified: TV_GUIDE_LAST_REVIEWED,
   },
-  {
-    id: 'top-newspapers',
-    path: TOP_NEWSPAPERS_PATH,
-    label: 'Top 10 Newspapers in Bangladesh',
+  // Editorial "top newspaper" guides. Add future top-N sets here (like
+  // categoryRoutes) so route + SEO metadata stays in one place.
+  ...[
+    {
+      id: 'top-newspapers',
+      path: TOP_NEWSPAPERS_PATH,
+      label: 'Top 10 Newspapers in Bangladesh',
+      pageType: 'Article',
+      ogType: 'article',
+      title: 'Top 10 Newspapers in Bangladesh (2026) – Bangla & English',
+      description:
+        'Explore 10 leading newspapers in Bangladesh, compare Bangla and English publications, discover their coverage and visit official websites.',
+      imageAlt: 'Top 10 newspapers in Bangladesh — editorial guide',
+      datePublished: TOP_NEWSPAPERS_DATE_PUBLISHED,
+      dateModified: TOP_NEWSPAPERS_LAST_VERIFIED,
+      articleSection: 'Bangladesh newspapers',
+      itemListName: 'Top 10 newspapers in Bangladesh',
+      itemListOrder: 'https://schema.org/ItemListOrderDescending',
+      itemList: topNewspapers.map((entry) => ({
+        name: entry.displayName,
+        url: entry.publication.website,
+      })),
+    },
+    {
+      id: 'top-english-newspapers',
+      path: TOP_ENGLISH_NEWSPAPERS_PATH,
+      label: 'Top 10 English Newspapers in Bangladesh',
+      breadcrumbParent: {
+        label: 'English Newspapers',
+        path: '/english-newspapers',
+      },
+      pageType: 'CollectionPage',
+      title: 'Top 10 English Newspapers in Bangladesh (2026) - name and links',
+      description:
+        'Top 10 English newspapers in Bangladesh with names, official website links, e-paper availability and founding details where verified. Includes The Daily Star, Dhaka Tribune and more.',
+      imageAlt: 'Top 10 English newspapers in Bangladesh',
+      dateModified: TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
+      faqs: topEnglishNewspaperFaqs,
+      itemListName: 'Top 10 English newspapers in Bangladesh',
+      itemListOrder: 'https://schema.org/ItemListOrderDescending',
+      itemList: topEnglishNewspaperEntries.map((entry) => ({
+        name: entry.publication.name,
+        url: entry.publication.website,
+      })),
+    },
+  ].map((route) => ({
     categoryId: null,
-    pageType: 'Article',
-    ogType: 'article',
-    title: 'Top 10 Newspapers in Bangladesh (2026) – Bangla & English',
-    description:
-      'Explore 10 leading newspapers in Bangladesh, compare Bangla and English publications, discover their coverage and visit official websites.',
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
-    imageAlt: 'Top 10 newspapers in Bangladesh — editorial guide',
-    datePublished: TOP_NEWSPAPERS_DATE_PUBLISHED,
-    dateModified: TOP_NEWSPAPERS_LAST_VERIFIED,
-    articleSection: 'Bangladesh newspapers',
-    itemListName: 'Top 10 newspapers in Bangladesh',
-    itemListOrder: 'https://schema.org/ItemListOrderDescending',
-    itemList: topNewspapers.map((entry) => ({
-      name: entry.displayName,
-      url: entry.publication.website,
-    })),
-  },
+    ...route,
+  })),
 ]
 
 export const seoRoutes = [

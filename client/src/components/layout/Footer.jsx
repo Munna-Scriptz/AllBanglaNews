@@ -117,9 +117,16 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] leading-5 text-white/55">
-            © {year} All Bangla Newspapers. Built for readers in Bangladesh.
-          </p>
+          <div className="flex flex-col gap-3">
+            <p className="text-[11px] leading-5 text-white/55">
+              © {year} All Bangla Newspapers. Built for readers in Bangladesh.
+            </p>
+            <div
+              {...{ 'google-favorites-btn': '' }}
+              data-theme="dark"
+              data-label="source"
+            />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:justify-end">
             <a
               href={SITE_REPO_URL}

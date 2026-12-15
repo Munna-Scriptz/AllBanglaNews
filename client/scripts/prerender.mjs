@@ -89,14 +89,29 @@ const writeRoute = (routePath, page) => {
   fs.writeFileSync(path.join(dist, `${slug}.html`), page)
 }
 
+const readExistingSitemapLastmods = () => {
+  for (const file of [path.join(publicDir, 'sitemap.xml'), path.join(dist, 'sitemap.xml')]) {
+    if (!fs.existsSync(file)) continue
+    const xml = fs.readFileSync(file, 'utf8')
+    const dates = new Map()
+    for (const match of xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)) {
+      dates.set(match[1], match[2])
+    }
+    if (dates.size) return dates
+  }
+  return new Map()
+}
+
 const buildSitemap = () => {
+  const previousLastmods = readExistingSitemapLastmods()
+
   const entries = seoRoutes.map((route) => {
     const meta = getPageMeta(route.path)
 
     return {
       loc: meta.canonical,
-      // Every sitemap entry carries the date this sitemap was generated.
-      lastmod: buildDate,
+      // Preserve existing lastmod dates; only new routes get today's date.
+      lastmod: previousLastmods.get(meta.canonical) ?? buildDate,
     }
   })
   const seen = new Set()

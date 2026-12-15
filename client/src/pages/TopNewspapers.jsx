@@ -1,15 +1,20 @@
 import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import PublicationLogo from '../components/newspaper/PublicationLogo'
+import PageHeader from '../components/ui/PageHeader'
 import { formatVerifiedDate } from '../data/siteInfo'
 import {
+  TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
   TOP_NEWSPAPERS_LAST_VERIFIED,
   choosingFactors,
   comparisonFactors,
   rankingFactors,
+  topEnglishNewspaperEntries,
+  topEnglishNewspaperFaqs,
   topNewspaperFaqs,
   topNewspapers,
 } from '../data/topNewspapers'
+import { cn } from '../utils/helpers'
 
 const externalLinkClass =
   'inline-flex items-center gap-1 font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent'
@@ -37,6 +42,11 @@ const exploreLinks = [
     to: '/english-newspapers',
     label: 'English newspapers in Bangladesh',
     description: 'English-language dailies, weeklies and business papers.',
+  },
+  {
+    to: '/top-english-newspapers-in-bangladesh',
+    label: 'Top 10 English newspapers in Bangladesh',
+    description: 'A short list of major English dailies with official links.',
   },
   {
     to: '/e-paper',
@@ -674,6 +684,115 @@ export default function TopNewspapers() {
             If a founding date, publisher or link has changed, please report it
             through the contact page.
           </p>
+        </div>
+      </section>
+    </>
+  )
+}
+
+export function TopEnglishNewspapers() {
+  return (
+    <>
+      <PageHeader
+        title="Top 10 English Newspapers in Bangladesh (2026)"
+        description="A quick guide to 10 major English newspapers in Bangladesh. Each card shows the name, official website and verified details like e-paper access or founding year where available."
+        breadcrumbLabel="Top 10 English newspapers"
+        count={topEnglishNewspaperEntries.length}
+        countLabel="English newspapers"
+        meta={`Last verified: ${formatVerifiedDate(TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED)} · Curated list, not a ranking`}
+      />
+
+      <section className="border-b border-line bg-surface py-4 md:py-6" aria-labelledby="top-english-list-heading">
+        <div className="shell">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="top-english-list-heading" className="text-[20px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px] border-l-3 border-accent/60 pl-2 sm:pl-5">
+                Top 10 English newspaper names in Bangladesh
+              </h2>
+              <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-muted hidden sm:block">
+                Names and official links for readers looking for an English newspaper list, including daily and business-focused titles.
+              </p>
+            </div>
+            <span className="rounded-full border border-line-strong bg-paper px-3 py-1 text-[11px] font-medium text-ink-soft">
+              {topEnglishNewspaperEntries.length} titles
+            </span>
+          </div>
+
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {topEnglishNewspaperEntries.map((entry, index) => {
+              const { publication } = entry
+              return (
+                <article key={entry.id} className="group relative flex h-full min-h-[230px] flex-col overflow-hidden rounded-[10px] border border-line bg-[linear-gradient(135deg,#fbfaf7_0%,#ffffff_48%,#f1efe9_100%)] p-2.5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift sm:min-h-[270px] sm:p-3.5" aria-labelledby={`top-english-${entry.id}`}>
+                  <a href={publication.website} target="_blank" rel="noopener noreferrer" title={`${publication.name} — Official website`} aria-label={`${publication.name} official website (opens in a new tab)`} className="absolute inset-0 z-0 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" />
+                  <PublicationLogo publication={publication} className="pointer-events-none relative z-[1] h-[64px] w-full rounded-[7px] sm:h-[82px]" imageClassName="p-2 sm:p-2.5" />
+                  <div className="relative z-[1] pointer-events-none mt-2.5 min-w-0 sm:mt-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 id={`top-english-${entry.id}`} className="min-w-0 text-[12px] font-semibold leading-[1.3] tracking-[-0.015em] text-ink sm:text-[14px] sm:leading-[1.35]">
+                        <span className="mr-1.5 text-muted">#{index + 1}</span>{publication.name}
+                      </h3>
+                      <span className="shrink-0 rounded-[4px] border border-line bg-white/70 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-muted sm:text-[9px]">English</span>
+                    </div>
+                  </div>
+                  <p className="pointer-events-none relative z-[1] mt-2 line-clamp-2 text-[11px] leading-[1.65] text-ink-soft sm:text-[12px]">{entry.note}</p>
+                  <div className="relative z-[1] mt-auto pt-3 pointer-events-none">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line/80 pt-2.5">
+                      <span className="flex items-center gap-1.5 text-[9px] font-medium text-muted sm:text-[10px]"><span className="font-semibold uppercase tracking-[0.08em]">Language</span><span className="text-ink-soft">{publication.language}</span></span>
+                      {entry.founded && <span className="flex items-center gap-1.5 text-[9px] font-medium text-muted sm:text-[10px]"><span className="font-semibold uppercase tracking-[0.08em]">Founded</span><span className="tabular-nums text-ink-soft">{entry.founded}</span></span>}
+                      <span className="flex items-center gap-1.5 text-[9px] font-medium text-muted sm:text-[10px]"><span className="font-semibold uppercase tracking-[0.08em]">E-paper</span><span className="text-ink-soft">{entry.epaperUrl ? 'Available' : 'Check site'}</span></span>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line/80 pt-2.5">
+                      <span className={cn(externalLinkClass, 'inline-flex items-center gap-1.5 text-[10px] font-semibold sm:text-[11px]')}>
+                        Official website
+                        <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.8} aria-hidden="true" />
+                      </span>
+                      {entry.epaperUrl && (
+                        <a href={entry.epaperUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="pointer-events-auto relative z-[2] shrink-0 text-[10px] font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:text-[11px]">
+                          E-paper
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-line bg-paper py-10 md:py-14" aria-labelledby="top-english-faq-heading">
+        <div className="shell grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12">
+          <div>
+            <h2 id="top-english-faq-heading" className="text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]">English newspaper questions</h2>
+            <p className="mt-2 text-[12.5px] leading-6 text-muted">Short answers for readers searching for an English newspaper name, daily English newspaper list, or the best English newspaper in Bangladesh.</p>
+          </div>
+          <div className="divide-y divide-line border-y border-line">
+            {topEnglishNewspaperFaqs.map((faq) => (
+              <details key={faq.question} className="group py-3.5">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[13px] font-medium text-ink transition-colors group-hover:text-accent">
+                  {faq.question}
+                  <span aria-hidden="true" className="mt-0.5 text-[16px] leading-none text-muted transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-2 max-w-2xl pr-6 text-[12.5px] leading-6 text-ink-soft/90">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-10 md:py-14" aria-labelledby="top-english-explore-heading">
+        <div className="shell">
+          <h2 id="top-english-explore-heading" className="text-[22px] font-semibold leading-[1.18] tracking-[-0.035em] text-ink sm:text-[26px]">More English newspaper lists</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[{to:'/english-newspapers',label:'All English newspapers in Bangladesh',description:'The complete English-language directory list.'},{to:'/daily-newspapers',label:'Bangladesh daily newspaper list',description:'Daily Bangla and English titles in one place.'},{to:'/top-newspapers-in-bangladesh',label:'Top 10 newspapers in Bangladesh',description:'The broader top-10 guide across languages.'},{to:'/e-paper',label:'Bangladeshi e-papers',description:'Digital newspaper editions with official links.'}].map((link) => (
+              <Link key={link.to} to={link.to} className="group rounded-[10px] border border-line bg-surface p-4 transition-colors hover:border-line-strong">
+                <span className="flex items-start justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-ink transition-colors group-hover:text-accent">{link.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <span className="mt-1.5 block text-[11.5px] leading-5 text-muted">{link.description}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </>
