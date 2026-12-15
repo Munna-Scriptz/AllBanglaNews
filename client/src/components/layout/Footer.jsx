@@ -15,21 +15,19 @@ import Brand from '../ui/Brand'
 
 const exploreLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Bangla newspapers', to: '/bangla-newspapers' },
-  { label: 'Bangla newspapers worldwide', to: '/bangla-newspapers-worldwide' },
-  { label: 'Local newspapers', to: '/local-newspapers' },
-  { label: 'Radio stations', to: '/radio' },
-  { label: 'Complete directory', to: '/#directory' },
-  { label: 'E-Papers', to: '/e-paper' },
-  { label: 'TV Channels', to: '/tv-channels' },
-  { label: 'TV Guide', to: '/tv-guide' },
-  ...topicDirectoryList.map((directory) => ({
-    label: directory.label,
-    to: directory.path,
-  })),
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
   { label: 'Privacy', to: '/privacy' },
+]
+
+const topicLinks = topicDirectoryList.map((directory) => ({
+  label: directory.label,
+  to: directory.path,
+}))
+
+const topNewspaperLinks = [
+  { label: 'Top 10 newspapers in Bangladesh', to: '/top-newspapers-in-bangladesh' },
+  { label: 'Top 10 English newspapers in Bangladesh', to: '/top-english-newspapers-in-bangladesh' },
 ]
 
 const categoryLinks = browseCategories
@@ -40,12 +38,34 @@ const categoryLinks = browseCategories
     count: getNavigationCount(category.id),
   }))
 
+{/* ════════════════════ Footer Heading ════════════════════ */ }
+const FooterHeading = ({ name, index }) => (
+  <>
+    <div className="flex items-center gap-2.5">
+      <span className="h-4 w-[3px] rounded-full bg-accent" />
+
+      <h2 className="text-[10px] font-bold uppercase tracking-[0.17em] text-white/80">
+        {name}
+      </h2>
+
+      {index && (
+        <span className="ml-auto font-mono text-[9px] tracking-wider text-white/30">
+          {index}
+        </span>
+      )}
+    </div>
+
+    <div className="mt-3 h-px w-full bg-gradient-to-r from-white/20 via-white/10 to-transparent" />
+  </>
+);
+
+
 export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
     <footer className="bg-ink text-white/65 mt-10">
-      <div className="shell py-12 md:py-16">
+      <div className="shell py-6 md:py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_0.9fr_1fr_1.35fr] lg:gap-12">
           <div>
             <Brand tone="dark" />
@@ -62,16 +82,19 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
-              Explore
-            </h2>
+            <FooterHeading name={"Explore"} index={"01"} />
+
             <ul className="mt-4 space-y-1">
               {exploreLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     to={link.to}
-                    className="text-[12.5px] text-white/60 transition-colors hover:text-white"
+                    className="group flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-white"
                   >
+                    <ArrowUpRight
+                      size={13}
+                      className="text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-white"
+                    />
                     {link.label}
                   </Link>
                 </li>
@@ -80,19 +103,24 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
-              Directory
-            </h2>
+            <FooterHeading name={"Directories"} index={"02"} />
+
             <ul className="mt-4 space-y-2.5">
-              {categoryLinks.map((category) => (
-                <li key={category.label}>
+              {categoryLinks.map((link) => (
+                <li key={link.label}>
                   <Link
-                    to={category.to}
+                    to={link.to}
                     className="group flex items-center justify-between gap-4 text-[12.5px] text-white/60 transition-colors hover:text-white"
                   >
-                    <span>{category.label}</span>
+                    <span className="flex items-center gap-1.5">
+                      <ArrowUpRight
+                        size={13}
+                        className="text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-white"
+                      />
+                      {link.label}
+                    </span>
                     <span className="text-[10px] tabular-nums text-white/55">
-                      {category.count}
+                      {link.count}
                     </span>
                   </Link>
                 </li>
@@ -101,9 +129,8 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
-              About the directory
-            </h2>
+            <FooterHeading name={"About the directory"} index={"03"} />
+
             <p className="mt-4 text-[12.5px] leading-6 text-white/55">
               All Bangla Newspapers is an independent, reader-first directory
               of Bangladeshi media. It does not publish news and is not
@@ -116,13 +143,58 @@ export default function Footer() {
           </div>
         </div>
 
+        <div className="sm:mt-8 grid gap-8 sm:border-t border-white/10 pt-8 md:grid-cols-2 lg:grid-cols-[1.5fr_1.5fr_1fr_1.35fr]">
+          <div className="min-w-0">
+            <FooterHeading name={"Topic directories"} index={"04"} />
+
+            <ul className="mt-4 space-y-2">
+              {topicLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-white"
+                  >
+                    <ArrowUpRight
+                      size={13}
+                      className="text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-white"
+                    />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="min-w-0">
+            <FooterHeading name={"Top newspapers"} index={"05"} />
+
+            <ul className="mt-4 space-y-2">
+              {topNewspaperLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-white"
+                  >
+                    <ArrowUpRight
+                      size={13}
+                      className="text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-white"
+                    />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
         <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
             <p className="text-[11px] leading-5 text-white/55">
               © {year} All Bangla Newspapers. Built for readers in Bangladesh.
             </p>
+
             <div
-              {...{ 'google-favorites-btn': '' }}
+              {...{ "google-favorites-btn": "" }}
               data-theme="dark"
               data-label="source"
             />
@@ -157,15 +229,19 @@ export default function Footer() {
             </a>
             <button
               type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="group inline-flex items-center gap-1.5 text-[11px] font-medium text-white/60 transition-colors hover:text-white"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Back to top"
+              className="group inline-flex items-center gap-2 text-[11px] font-medium text-white/55 transition-colors duration-200 hover:text-white"
             >
               Back to top
-              <ArrowUp
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
+
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-accent-dark/50 bg-accent-dark/40 text-white/60 transition-all duration-200 group-hover:-translate-y-1 group-hover:border-accent-dark/60 group-hover:bg-accent group-hover:text-white">
+                <ArrowUp
+                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </span>
             </button>
           </div>
         </div>

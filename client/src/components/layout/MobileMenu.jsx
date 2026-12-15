@@ -198,6 +198,17 @@ export default function MobileMenu({ open, onClose }) {
               ))}
             </div>
           </div>
+
+          <div className="mt-6 border-t border-line pt-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+              Follow on Google
+            </p>
+            <div
+              {...{ 'google-favorites-btn': '' }}
+              data-label="source"
+              className="mt-2"
+            />
+          </div>
         </nav>
       </div>
     </div>
