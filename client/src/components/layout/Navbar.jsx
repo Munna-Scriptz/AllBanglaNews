@@ -13,10 +13,15 @@ import {
   getLocalPublicationsByDivision,
   searchPublications,
 } from '../../data/publications'
+import {
+  getDivisionBackgroundStyle,
+  getDivisionImageCredit,
+} from '../../data/divisionImages'
 import { cn } from '../../utils/helpers'
 import PublicationLogo from '../newspaper/PublicationLogo'
 import Brand from '../ui/Brand'
 import EmptyState from '../ui/EmptyState'
+import DesktopMenu from './DesktopMenu'
 import MobileMenu from './MobileMenu'
 
 const divisionLinks = getLocalPublicationsByDivision()
@@ -172,6 +177,7 @@ function SearchPopover({ onClose }) {
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [desktopOpen, setDesktopOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [divisionsOpen, setDivisionsOpen] = useState(false)
   const searchRef = useRef(null)
@@ -180,6 +186,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setMobileOpen(false)
+    setDesktopOpen(false)
     setSearchOpen(false)
     setDivisionsOpen(false)
   }, [location.pathname])
@@ -299,30 +306,43 @@ export default function Navbar() {
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-1">
-                          {divisionLinks.map((division) => (
-                            <Link
-                              key={division.id}
-                              to={`/local-newspapers/${division.id}`}
-                              onClick={() => setDivisionsOpen(false)}
-                              className="group rounded-md px-2.5 py-2 transition-colors hover:bg-paper"
-                            >
-                              <span className="flex items-center justify-between gap-2">
-                                <span className="text-[12px] font-medium text-ink">
-                                  {division.label}
-                                </span>
-                                <span className="text-[9.5px] font-medium text-muted">
-                                  {division.items.length}
-                                </span>
-                              </span>
-                              <span
-                                lang="bn"
-                                className="mt-0.5 block text-[9.5px] text-muted"
+                        <div className="grid grid-cols-2 gap-1 rounded-[8px] border border-line/70 bg-paper/70 p-1">
+                          {divisionLinks.map((division) => {
+                            const imageStyle = getDivisionBackgroundStyle(
+                              division.id,
+                            )
+
+                            return (
+                              <Link
+                                key={division.id}
+                                to={`/local-newspapers/${division.id}`}
+                                onClick={() => setDivisionsOpen(false)}
+                                title={getDivisionImageCredit(division.id)}
+                                style={imageStyle}
+                                className={cn(
+                                  'group relative min-h-[66px] overflow-hidden rounded-md px-2.5 py-2 transition-all duration-200 hover:border-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1',
+                                  imageStyle
+                                    ? 'border-white/10 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.45)]'
+                                    : 'border-line bg-surface text-ink',
+                                )}
                               >
-                                {division.banglaLabel}
-                              </span>
-                            </Link>
-                          ))}
+                                <span className="relative z-[1] flex items-center justify-between gap-2">
+                                  <span className="text-[12px] font-semibold">
+                                    {division.label}
+                                  </span>
+                                  <span className="text-[9.5px] font-medium text-white/75">
+                                    {division.items.length}
+                                  </span>
+                                </span>
+                                <span
+                                  lang="bn"
+                                  className="relative z-[1] mt-0.5 block text-[9.5px] text-white/70"
+                                >
+                                  {division.banglaLabel}
+                                </span>
+                              </Link>
+                            )
+                          })}
                         </div>
 
                         <Link
@@ -383,6 +403,7 @@ export default function Navbar() {
                   setSearchOpen((open) => !open)
                   setDivisionsOpen(false)
                   setMobileOpen(false)
+                  setDesktopOpen(false)
                 }}
                 aria-label={
                   searchOpen ? 'Close search' : 'Search publications'
@@ -416,10 +437,26 @@ export default function Navbar() {
                 setMobileOpen(true)
                 setSearchOpen(false)
                 setDivisionsOpen(false)
+                setDesktopOpen(false)
               }}
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
               className="grid h-9 w-9 place-items-center rounded-md border border-transparent text-ink-soft transition-colors hover:border-line hover:bg-surface hover:text-ink xl:hidden"
+            >
+              <Menu className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDesktopOpen(true)
+                setSearchOpen(false)
+                setDivisionsOpen(false)
+                setMobileOpen(false)
+              }}
+              aria-label="Open more navigation"
+              aria-expanded={desktopOpen}
+              className="hidden h-9 w-9 place-items-center rounded-md border border-transparent text-ink-soft transition-colors hover:border-line hover:bg-surface hover:text-ink xl:grid"
             >
               <Menu className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
             </button>
@@ -430,6 +467,11 @@ export default function Navbar() {
       <MobileMenu
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
+      />
+
+      <DesktopMenu
+        open={desktopOpen}
+        onClose={() => setDesktopOpen(false)}
       />
     </>
   )

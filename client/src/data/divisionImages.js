@@ -80,4 +80,26 @@ export const divisionImages = {
   },
 }
 
+/**
+ * Shared card styling for menu/dropdown division tiles. The local image is
+ * combined with a dark gradient so labels stay readable over every photo.
+ */
+export const getDivisionBackgroundStyle = (divisionId) => {
+  const image = divisionImages[divisionId]
+  if (!image) return undefined
+
+  return {
+    backgroundColor: '#171a18',
+    backgroundImage: `linear-gradient(135deg, rgba(18, 21, 19, 0.9) 0%, rgba(18, 21, 19, 0.66) 55%, rgba(18, 21, 19, 0.38) 100%), url("${image.src}")`,
+    backgroundPosition: 'center',
+    backgroundSize: 'cover',
+  }
+}
+
+export const getDivisionImageCredit = (divisionId) => {
+  const image = divisionImages[divisionId]
+  if (!image) return undefined
+  return `${image.alt} — ${image.credit}${image.license ? ` (${image.license})` : ''}`
+}
+
 export default divisionImages

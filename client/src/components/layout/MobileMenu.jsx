@@ -3,9 +3,14 @@ import { NavLink, useNavigate } from 'react-router'
 import { ArrowUpRight, House, MapPin, X } from 'lucide-react'
 import { getLocalPublicationsByDivision } from '../../data/publications'
 import {
+  getDivisionBackgroundStyle,
+  getDivisionImageCredit,
+} from '../../data/divisionImages'
+import {
   browseCategories,
   getNavigationCount,
 } from '../../data/navigation'
+import { topicDirectoryList } from '../../data/topicDirectories'
 import { cn } from '../../utils/helpers'
 import CategoryIcon from '../ui/CategoryIcon'
 import SearchBar from '../ui/SearchBar'
@@ -14,6 +19,17 @@ const navCategories = browseCategories.filter(
   (category) => category.id !== 'all',
 )
 const divisionLinks = getLocalPublicationsByDivision()
+
+const topNewspaperLinks = [
+  {
+    label: 'Top 10 newspapers in Bangladesh',
+    to: '/top-newspapers-in-bangladesh',
+  },
+  {
+    label: 'Top 10 English newspapers in BD',
+    to: '/top-english-newspapers-in-bangladesh',
+  },
+]
 
 export default function MobileMenu({ open, onClose }) {
   const [term, setTerm] = useState('')
@@ -62,7 +78,7 @@ export default function MobileMenu({ open, onClose }) {
         aria-label="Close navigation menu"
         onClick={onClose}
         className={cn(
-          'absolute inset-0 bg-ink/40 transition-opacity duration-200',
+          'absolute inset-0 bg-black/50 transition-opacity duration-200',
           open ? 'opacity-100' : 'opacity-0',
         )}
         tabIndex={-1}
@@ -106,6 +122,12 @@ export default function MobileMenu({ open, onClose }) {
           className="flex-1 overflow-y-auto px-4 pb-4"
           aria-label="Mobile primary"
         >
+          <div className="flex items-center gap-2.5 mt-4">
+            <span className="h-4 w-[3px] rounded-full bg-accent" />
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
+              Direcotires
+            </h3>
+          </div>
           <NavLink
             to="/"
             end
@@ -158,45 +180,127 @@ export default function MobileMenu({ open, onClose }) {
           ))}
 
           <div className="pt-4">
-            <p className="eyebrow mb-3">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              Divisions
-            </p>
+            <div className="flex items-center gap-2.5 pb-4">
+              <span className="h-4 w-[3px] rounded-full bg-accent" />
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
+                Divisions
+              </h3>
+            </div>
+
             <div className="grid grid-cols-2 gap-1.5">
-              {divisionLinks.map((division) => (
-                <NavLink
-                  key={division.id}
-                  to={`/local-newspapers/${division.id}`}
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    cn(
-                      'rounded-[7px] border px-2.5 py-2 transition-colors',
-                      isActive
-                        ? 'border-accent/40 bg-tint text-accent'
-                        : 'border-line bg-surface text-ink hover:border-line-strong',
-                    )
-                  }
-                >
-                  <span className="block text-[12px] font-semibold">
-                    {division.label}
-                  </span>
-                  <span
-                    lang="bn"
-                    className="mt-0.5 block text-[9.5px] text-muted"
+              {divisionLinks.map((division) => {
+                const imageStyle = getDivisionBackgroundStyle(division.id)
+
+                return (
+                  <NavLink
+                    key={division.id}
+                    to={`/local-newspapers/${division.id}`}
+                    onClick={onClose}
+                    title={getDivisionImageCredit(division.id)}
+                    style={imageStyle}
+                    className={({ isActive }) =>
+                      cn(
+                        'relative min-h-[86px] overflow-hidden rounded-[7px] border px-2.5 py-2.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1',
+                        imageStyle
+                          ? 'text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.45)]'
+                          : 'bg-surface text-ink',
+                        isActive
+                          ? 'border-accent/60'
+                          : imageStyle
+                            ? 'border-white/10 hover:border-accent/50'
+                            : 'border-line hover:border-line-strong',
+                      )
+                    }
                   >
-                    {division.banglaLabel}
-                  </span>
-                  <span className="mt-1.5 flex items-center justify-between text-[9.5px] font-medium text-muted">
-                    {division.items.length} titles
-                    <MapPin
-                      className="h-3 w-3"
+                    <span className="relative z-[1] block text-[12px] font-semibold">
+                      {division.label}
+                    </span>
+                    <span
+                      lang="bn"
+                      className="relative z-[1] mt-0.5 block text-[9.5px] text-white/70"
+                    >
+                      {division.banglaLabel}
+                    </span>
+                    <span className="relative z-[1] mt-2 flex items-center justify-between text-[9.5px] font-medium text-white/75">
+                      {division.items.length} titles
+                      <MapPin
+                        className="h-3 w-3"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </NavLink>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="pt-6">
+            <div className="flex items-center gap-2.5 ">
+              <span className="h-4 w-[3px] rounded-full bg-accent" />
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
+                Top newspapers
+              </h3>
+            </div>
+            <ul className="mt-2">
+              {topNewspaperLinks.map((link) => (
+                <li key={link.to}>
+                  <NavLink
+                    to={link.to}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center justify-between gap-3 py-2 text-[12.5px] font-medium transition-colors',
+                        isActive
+                          ? 'text-accent'
+                          : 'text-ink hover:text-accent',
+                      )
+                    }
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 shrink-0 text-muted"
                       strokeWidth={1.8}
                       aria-hidden="true"
                     />
-                  </span>
-                </NavLink>
+                  </NavLink>
+                </li>
               ))}
+            </ul>
+          </div>
+
+          <div className="pt-6">
+            <div className="flex items-center gap-2.5">
+              <span className="h-4 w-[3px] rounded-full bg-accent" />
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
+                Topic directories
+              </h3>
             </div>
+            <ul className="mt-2">
+              {topicDirectoryList.map((directory) => (
+                <li key={directory.path}>
+                  <NavLink
+                    to={directory.path}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center justify-between gap-3 py-2 text-[12.5px] font-medium transition-colors',
+                        isActive
+                          ? 'text-accent'
+                          : 'text-ink hover:text-accent',
+                      )
+                    }
+                  >
+                    <span>{directory.label}</span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 shrink-0 text-muted"
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="mt-6 border-t border-line pt-4">
