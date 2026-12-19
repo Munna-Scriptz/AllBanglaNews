@@ -125,7 +125,7 @@ export default function MobileMenu({ open, onClose }) {
           <div className="flex items-center gap-2.5 mt-4">
             <span className="h-4 w-[3px] rounded-full bg-accent" />
             <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
-              Direcotires
+              Directories
             </h3>
           </div>
           <NavLink

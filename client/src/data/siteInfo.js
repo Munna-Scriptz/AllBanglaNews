@@ -15,7 +15,6 @@ export const TV_GUIDE_LAST_REVIEWED = '2026-12-15'
 
 /**
  * Contact mailbox for directory corrections.
- * TODO: Confirm this address is owned and monitored before launch.
  */
 export const CONTACT_EMAIL = 'munnascriptz@gmail.com'
 

@@ -20,8 +20,8 @@ export default function Contact() {
         >
           {CONTACT_EMAIL}
         </a>
-        . This is the directory&apos;s contact mailbox. Confirm it is monitored
-        before the site is launched or promoted.
+        . This is the directory&apos;s contact mailbox for corrections and
+        e-paper URL updates.
       </p>
 
       <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">
@@ -55,8 +55,15 @@ export default function Contact() {
           className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
         >
           how listings are chosen
-        </Link>{' '}
-        or review the{' '}
+        </Link>
+        , review the{' '}
+        <Link
+          to="/terms"
+          className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+        >
+          terms and disclaimer
+        </Link>
+        , or check the{' '}
         <Link
           to="/privacy"
           className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"

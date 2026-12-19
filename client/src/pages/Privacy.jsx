@@ -19,9 +19,49 @@ export default function Privacy() {
         identify individual readers.
       </p>
       <p>
-        The site does not use advertising cookies. Standard server and network
-        logs may be processed by the hosting provider for security, reliability
-        and abuse prevention.
+        Standard server and network logs may be processed by the hosting
+        provider for security, reliability and abuse prevention.
+      </p>
+
+      <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">
+        Advertising
+      </h2>
+      <p>
+        This site may display advertising served by Google AdSense and other
+        third-party vendors. Google and its partners may use cookies, web
+        beacons, IP addresses and other identifiers to serve ads and to
+        personalize advertising based on your previous visits to this and other
+        websites.
+      </p>
+      <p>
+        You can opt out of personalized advertising through{' '}
+        <a
+          href="https://myaccount.google.com/ads-settings"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+        >
+          Google Ads Settings
+        </a>{' '}
+        or the{' '}
+        <a
+          href="https://www.aboutads.info/choices/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+        >
+          aboutads.info choices page
+        </a>
+        . To understand how Google uses data collected from partner sites, see{' '}
+        <a
+          href="https://policies.google.com/technologies/partner-sites"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+        >
+          How Google uses data when you use our partners&apos; sites or apps
+        </a>
+        . Your browser settings can also block or delete cookies.
       </p>
 
       <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">
@@ -43,6 +83,16 @@ export default function Privacy() {
         All Bangla Newspapers, this policy no longer applies. Review the
         publisher&apos;s own policy before sharing information with them.
       </p>
+      <p>
+        For the rules that apply to use of this directory, read the{' '}
+        <Link
+          to="/terms"
+          className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+        >
+          terms and disclaimer
+        </Link>
+        .
+      </p>
 
       <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">
         Contact
@@ -55,7 +105,7 @@ export default function Privacy() {
         >
           contact page
         </Link>
-        . Confirm the contact mailbox is monitored before launch.
+        .
       </p>
     </ContentPage>
   )

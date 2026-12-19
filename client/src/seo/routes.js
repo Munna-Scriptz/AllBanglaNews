@@ -223,10 +223,23 @@ export const staticPageRoutes = [
     pageType: 'WebPage',
     title: 'Privacy Policy — All Bangla Newspapers',
     description:
-      'Read how All Bangla Newspapers handles analytics, search queries and links to external publisher websites, and what the directory does not collect.',
+      'Read how All Bangla Newspapers handles analytics, advertising cookies, search queries and links to external publisher websites.',
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Privacy policy for All Bangla Newspapers',
+  },
+  {
+    id: 'terms',
+    path: '/terms',
+    label: 'Terms & Disclaimer',
+    categoryId: null,
+    pageType: 'WebPage',
+    title: 'Terms and Disclaimer — All Bangla Newspapers',
+    description:
+      'Read the terms for using the All Bangla Newspapers directory, including listing accuracy, external links, trademarks, advertising and corrections.',
+    robots: INDEX_ROBOTS,
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: 'Terms and disclaimer for All Bangla Newspapers',
   },
   {
     id: 'daily-newspapers',

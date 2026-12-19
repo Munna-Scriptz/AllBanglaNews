@@ -10,6 +10,7 @@ import DivisionPage from './pages/DivisionPage'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
 import TopNewspapers, { TopEnglishNewspapers } from './pages/TopNewspapers'
 import DailyNewspapers from './pages/DailyNewspapers'
 import BanglaNewspapersWorldwide from './pages/BanglaNewspapersWorldwide'
@@ -28,6 +29,7 @@ const staticPageComponents = {
   about: <About />,
   contact: <Contact />,
   privacy: <Privacy />,
+  terms: <Terms />,
   'daily-newspapers': <DailyNewspapers />,
   'top-newspapers': <TopNewspapers />,
   'top-english-newspapers': <TopEnglishNewspapers />,
