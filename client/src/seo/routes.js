@@ -4,6 +4,7 @@ import {
   getCategoryCount,
 } from '../data/publications.js'
 import { totalOutletCount } from '../data/directoryStats.js'
+import { categoryContent } from '../data/categoryContent.js'
 import { divisions } from '../data/localPublications.js'
 import { getDivisionCopy } from '../data/divisionSeo.js'
 import { divisionImages } from '../data/divisionImages.js'
@@ -17,14 +18,20 @@ import {
 } from '../data/topNewspapers.js'
 import {
   DAILY_NEWSPAPERS_PATH,
+  dailyNewspaperFaqs,
   dailyNewspapers,
 } from '../data/dailyNewspapers.js'
-import { worldwidePublications } from '../data/banglaNewspapersWorldwide.js'
+import {
+  indianBanglaNewspaperFaqs,
+  indianBanglaPublications,
+  worldwidePublications,
+} from '../data/banglaNewspapersWorldwide.js'
 import { topicDirectoryList } from '../data/topicDirectories.js'
 import {
   TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
   TOP_NEWSPAPERS_LAST_VERIFIED,
   TV_GUIDE_LAST_REVIEWED,
+  WORLDWIDE_LAST_VERIFIED,
 } from '../data/siteInfo.js'
 import { tvGuideFaqs } from '../data/tvGuide.js'
 import {
@@ -42,7 +49,7 @@ const categorySeo = {
     title: (count) => `Bangla Newspaper List — ${count} Newspapers in Bangladesh`,
     heading: 'Bangla Newspaper List — All Bangla Newspapers in Bangladesh',
     intro:
-      "This Bangla newspaper list brings together the Bengali-language newspapers in Bangladesh, from national dailies such as Prothom Alo and Ittefaq to regional titles. Every entry links to the publisher's official website, where you can find today's news, archived reports and, where available, the e-paper edition.",
+      "This all Bangla newspaper list brings together the Bengali-language newspapers in Bangladesh, from national dailies such as Prothom Alo and Ittefaq to regional titles. Looking for a BD newspaper list or a list of Bangladeshi newspapers? Start here. Every entry links to the publisher's official website, where you can find today's news, archived reports and, where available, the e-paper edition.",
     description: (count) =>
       `Browse the Bangla newspaper list of ${count} Bengali-language newspapers in Bangladesh, including Prothom Alo and Ittefaq, with official links and e-papers.`,
     imageAlt: 'Bangla newspaper list from All Bangla Newspapers',
@@ -60,7 +67,7 @@ const categorySeo = {
       `Bangladesh Online Newspaper List - All ${count} News Portals`,
     heading: 'Bangladesh Online Newspapers',
     intro:
-      'This is the complete list of Bangladeshi online newspapers and news portals, including Bangla-language sites such as bdnews24, Bangla Tribune and Jago News 24 alongside English and specialist outlets. Each link opens the publisher’s own website, where stories are updated throughout the day.',
+      'Looking for an all Bangla online newspaper list? This is the complete list of all online newspapers in Bangladesh, including bdnews24, Bangla Tribune and Jago News 24 alongside English and specialist outlets. Each link opens the publisher’s own website, where stories are updated throughout the day.',
     description: (count) =>
       `Browse all ${count} Bangladeshi online newspapers and news portals, including bdnews24, Bangla Tribune, Jago News 24 and English-language outlets.`,
   },
@@ -84,7 +91,7 @@ const categorySeo = {
     title: 'News Agencies in Bangladesh & World: BSS, UNB, Reuters, AFP',
     heading: 'News Agencies in Bangladesh and Worldwide',
     intro:
-      'Find a news agency in Bangladesh or compare international wire services that supply reporting to newspapers, broadcasters and websites. Each entry opens the organisation’s own site, where public reporting and subscriber services are described by the source.',
+      'A news agency distributes reporting to newspapers, broadcasters and websites. Find a news agency in Bangladesh or compare international wire services; each entry opens the organisation’s own site, where public reporting and subscriber services are described by the source.',
     description: (count) =>
       `Browse ${count} news agencies in Bangladesh and worldwide, including BSS, UNB, Reuters, AP, AFP and other wire services, with official links.`,
   },
@@ -108,7 +115,7 @@ const categorySeo = {
     title: (count) => `List of English Newspapers in Bangladesh - All ${count} Titles`,
     heading: 'All English Newspapers in Bangladesh',
     intro:
-      "This is the complete list of English newspapers in Bangladesh, covering the Bangladeshi English-language dailies and weeklies in the directory. From The Daily Star and Dhaka Tribune to The Financial Express and New Age, every entry links to the publisher's official website and, where available, its e-paper edition.",
+      "Looking for an all English newspaper in Bangladesh list? This page covers every English-language daily and weekly in the directory, from The Daily Star and Dhaka Tribune to The Financial Express and New Age. For a shorter list of daily English newspapers in Bangladesh, use the top 10 guide linked below.",
     description: (count) =>
       `List of English newspapers in Bangladesh: all ${count} Bangladeshi English titles, with official links to The Daily Star, Dhaka Tribune and Financial Express.`,
   },
@@ -116,7 +123,7 @@ const categorySeo = {
     title: 'TV Channels in Bangladesh – Live TV Guide & Schedule',
     heading: 'Television Channels in Bangladesh',
     intro:
-      'This list of television channels in Bangladesh covers broadcasters with a public website or live news page, including 24-hour news services, state-owned television and general entertainment channels. Each link opens the broadcaster’s own site; the directory does not host or relay video.',
+      'This list of television channels in Bangladesh covers broadcasters with a public website or live news page, including 24-hour news services, state-owned television and general entertainment channels. For tonight’s schedule, open the dedicated Bangladesh TV schedule guide. Each link opens the broadcaster’s own site; the directory does not host or relay video.',
     description: (count) =>
       `Browse ${count} television channels in Bangladesh, including BTV, Somoy TV, Jamuna TV, NTV and RTV, with official websites and live pages where available.`,
     imageAlt: 'Television channels in Bangladesh from All Bangla Newspapers',
@@ -155,6 +162,7 @@ const categoryRoutes = categories
       robots: INDEX_ROBOTS,
       image: DEFAULT_OG_IMAGE,
       imageAlt: seo.imageAlt ?? `${label} in the All Bangla Newspapers directory`,
+      faqs: categoryContent[category.id]?.faqs,
     }
   })
 
@@ -253,6 +261,7 @@ export const staticPageRoutes = [
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Daily newspapers in Bangladesh — Bangla and English dailies',
+    faqs: dailyNewspaperFaqs,
     itemListName: 'Bangladesh daily newspaper list',
     itemListOrder: 'https://schema.org/ItemListUnordered',
     itemList: dailyNewspapers.map((entry) => ({
@@ -275,6 +284,30 @@ export const staticPageRoutes = [
     itemListName: 'Bangla newspapers around the world',
     itemListOrder: 'https://schema.org/ItemListUnordered',
     itemList: worldwidePublications.map((entry) => ({
+      name: entry.name,
+      url: entry.website,
+    })),
+  },
+  {
+    id: 'indian-bangla-newspapers',
+    path: '/indian-bangla-newspapers',
+    label: 'Indian Bangla Newspapers',
+    categoryId: null,
+    pageType: 'CollectionPage',
+    breadcrumbParent: {
+      label: 'Bangla Newspapers Worldwide',
+      path: '/bangla-newspapers-worldwide',
+    },
+    title: 'Indian Bangla Newspapers — Bengali Newspapers in India',
+    description: `Browse ${indianBanglaPublications.length} Bengali-language newspapers published in India, including Anandabazar Patrika, Bartaman and Sangbad Pratidin, with official website links.`,
+    robots: INDEX_ROBOTS,
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: 'Bengali-language newspapers published in India',
+    faqs: indianBanglaNewspaperFaqs,
+    dateModified: WORLDWIDE_LAST_VERIFIED,
+    itemListName: 'Indian Bangla newspapers',
+    itemListOrder: 'https://schema.org/ItemListUnordered',
+    itemList: indianBanglaPublications.map((entry) => ({
       name: entry.name,
       url: entry.website,
     })),
@@ -313,7 +346,7 @@ export const staticPageRoutes = [
     pageType: 'WebPage',
     title: 'TV Guide Tonight in Bangladesh – Weekly TV Schedule',
     description:
-      "What's on TV tonight in Bangladesh: weekly programme times and categories for BTV, NTV, RTV, ATN Bangla and Maasranga TV.",
+      "Use this Bangladesh TV schedule to see what's on TV tonight in Bangladesh: weekly programme times and categories for BTV, NTV, RTV, ATN Bangla and Maasranga TV.",
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'TV guide tonight in Bangladesh – today’s TV schedule',

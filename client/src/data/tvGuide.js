@@ -36,6 +36,16 @@ export const tvGuideFaqs = [
       "Tonight's TV Guide shows the recurring programmes scheduled for today's weekday on the Bangladeshi channels covered by this guide. Pick another day in the weekday bar to see that day's schedule. Only broadcaster-published schedule data is listed, and estimated timings are labelled.",
   },
   {
+    question: "What's on TV right now in Bangladesh?",
+    answer:
+      'Select Today in the weekday bar to see what is on air now in Asia/Dhaka. This Bangladesh TV schedule lists broadcaster-published slots, with estimated timings labelled.',
+  },
+  {
+    question: 'What time is the news on TV in Bangladesh?',
+    answer:
+      'News times differ by channel. Choose Today, filter by a news channel or the News category, and read its published start and end times; verified slots come from broadcaster pages.',
+  },
+  {
     question: 'Is this a weekly TV guide or a one-day schedule?',
     answer:
       'This is a fixed, recurring weekly guide. Each programme record lists the weekdays it airs plus a start and end time in Asia/Dhaka, so the same pattern repeats every week. It is not tied to a single calendar date and it does not fetch a new schedule each day.',
@@ -59,6 +69,18 @@ export const tvGuideFaqs = [
     question: 'Why do some channels show no programme schedule?',
     answer:
       'Programmes are added only from a broadcaster source, with the source URL stored on each record. If a channel has no published weekly listing, or its listing could not be reviewed, the guide shows an empty state for that channel on the selected weekday instead of filling the gap with placeholder programmes.',
+  },
+  {
+    question: 'এখন টিভিতে কী চলছে?',
+    lang: 'bn',
+    answer:
+      'weekday বারে Today নির্বাচন করলে বাংলাদেশ সময়ে এখন যা চলছে তা দেখা যায়। সময়সূচি শুধু সম্প্রচারকারীদের প্রকাশিত তথ্য থেকে নেওয়া হয়।',
+  },
+  {
+    question: 'আজ রাতের টিভি সময়সূচি কোথায়?',
+    lang: 'bn',
+    answer:
+      'এই পাতায় আজ রাতের টিভি সময়সূচি দেখতে Today নির্বাচন করুন। চ্যানেল বা News বিভাগ দিয়ে ফিল্টার করে নির্দিষ্ট অনুষ্ঠান খুঁজতে পারেন।',
   },
 ]
 

@@ -1,4 +1,7 @@
-import { WORLDWIDE_LAST_VERIFIED } from './siteInfo.js'
+import {
+  WORLDWIDE_LAST_VERIFIED,
+  formatVerifiedDate,
+} from './siteInfo.js'
 
 /**
  * Curated Bengali-language newspapers and publications based outside
@@ -320,3 +323,37 @@ export function getWorldwidePublicationsByCountry() {
     }))
     .filter((group) => group.items.length > 0)
 }
+
+/** Verified Bengali-language newspapers published in India. */
+export const indianBanglaPublications = worldwidePublications.filter(
+  (item) => item.country === 'India',
+)
+
+const verifiedDate = formatVerifiedDate(WORLDWIDE_LAST_VERIFIED)
+
+export const indianBanglaNewspaperFaqs = [
+  {
+    question: 'Which Bangla newspapers are published in India?',
+    answer: `This list includes ${indianBanglaPublications.length} Bengali-language newspapers published in India, among them Anandabazar Patrika, Bartaman and Sangbad Pratidin. Every entry links to the publisher’s official website; last verified ${verifiedDate}.`,
+  },
+  {
+    question: 'How many Indian Bangla newspapers are listed?',
+    answer: `There are ${indianBanglaPublications.length} verified Indian Bangla newspaper entries, last verified ${verifiedDate}. The worldwide directory also includes Bengali publications from other countries.`,
+  },
+  {
+    question: 'Where can I read an Indian Bangla e-paper?',
+    answer:
+      'Several publishers in this list offer digital editions. Open the official site from a listing to see current e-paper access; this directory does not host newspaper pages.',
+  },
+  {
+    question: 'ভারতে কোন বাংলা পত্রিকা পড়া যায়?',
+    lang: 'bn',
+    answer: `আনন্দবাজার পত্রিকা, বর্তমান ও সংবাদ প্রতিদিন সহ ${indianBanglaPublications.length}টি ভারতীয় বাংলা পত্রিকা এখানে তালিকাভুক্ত আছে।`,
+  },
+  {
+    question: 'ভারতীয় বাংলা ই-পেপার কোথায়?',
+    lang: 'bn',
+    answer:
+      'প্রতিটি তালিকার অফিসিয়াল ওয়েবসাইট লিংক থেকে বর্তমান ই-পেপার সুবিধা দেখতে পারেন।',
+  },
+]

@@ -416,9 +416,11 @@ export default function TvGuide() {
                 TV Guide Tonight – What&apos;s On TV in Bangladesh
               </h1>
               <p className="mt-2 max-w-3xl text-[11px] leading-[1.5] text-ink-soft/90 md:text-[14.5px] md:leading-7">
-                Explore today&apos;s television schedules across Bangladesh. Discover
-                what&apos;s airing now, tonight&apos;s programmes, and upcoming shows
-                across popular Bangladeshi TV channels.
+                Wondering what&apos;s on TV tonight in Bangladesh? This
+                Bangladesh TV schedule shows what&apos;s airing now,
+                tonight&apos;s programmes and upcoming shows across popular
+                Bangladeshi channels. Choose a weekday or channel to narrow the
+                list.
               </p>
             </div>
 
@@ -994,10 +996,10 @@ export default function TvGuide() {
             <dl className="mt-3 divide-y divide-line">
               {tvGuideFaqs.map((item) => (
                 <div key={item.question} className="py-3 first:pt-0 last:pb-0">
-                  <dt className="text-[12px] font-semibold leading-5 text-ink">
+                  <dt lang={item.lang} className="text-[12px] font-semibold leading-5 text-ink">
                     {item.question}
                   </dt>
-                  <dd className="mt-1 text-[11.5px] leading-5 text-muted">
+                  <dd lang={item.lang} className="mt-1 text-[11.5px] leading-5 text-muted">
                     {item.answer}
                   </dd>
                 </div>

@@ -207,4 +207,15 @@ export const dailyNewspaperFaqs = [
     answer:
       'Use the local newspapers directory. It groups district-level titles and local news portals by Bangladesh’s eight divisions instead of focusing on national dailies.',
   },
+  {
+    question: 'Where can I read today’s paper?',
+    answer:
+      'Every card links to the publisher’s official site. Where a verified e-paper is available, the “Read today’s paper” link opens that digital edition directly.',
+  },
+  {
+    question: 'আজকের পত্রিকা কোথায় পড়ব?',
+    lang: 'bn',
+    answer:
+      'প্রতিটি কার্ড প্রকাশকের অফিসিয়াল সাইটে নিয়ে যায়। যাচাই করা ই-পেপার থাকলে “Read today’s paper” লিংক সরাসরি ডিজিটাল সংস্করণ খুলে দেবে।',
+  },
 ]

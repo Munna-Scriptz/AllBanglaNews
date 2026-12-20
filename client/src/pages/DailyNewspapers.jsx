@@ -129,19 +129,26 @@ const NewspaperCard = ({ entry, className, eager }) => {
         </div>
 
         <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line/80 pt-2.5">
-          <span
+          <a
+            href={publication.epaperUrl ?? publication.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`${publication.name} — ${
+              publication.epaperUrl ? "today's e-paper" : "today's paper"
+            } (opens in a new tab)`}
             className={cn(
               externalLinkClass,
-              'inline-flex items-center gap-1.5 text-[10px] font-semibold sm:text-[11px]',
+              'pointer-events-auto relative z-[2] inline-flex items-center gap-1.5 text-[10px] font-semibold sm:text-[11px]',
             )}
           >
-            Official website
+            Read today&apos;s paper
             <ArrowUpRight
               className="h-3 w-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               strokeWidth={1.8}
               aria-hidden="true"
             />
-          </span>
+          </a>
 
           {entry.wikipedia && (
             <a
@@ -165,7 +172,7 @@ export default function DailyNewspapers() {
     <>
       <PageHeader
         title="Daily Newspapers in Bangladesh"
-        description="This Bangladesh daily newspaper list brings together daily-published titles from the directory, separated into a Bangla section and an English section. Each entry links to the publisher’s official site; the list is curated for finding sources, not for declaring a most read paper."
+        description="This Bangladesh daily newspaper list brings together daily-published titles from the directory, separated into Bangla and English sections. Whether you searched for a daily newspaper of Bangladesh, a daily news paper today or simply dailies, each entry links to the publisher’s official site. The list is for finding sources, not for declaring a most read paper."
         breadcrumbLabel="Daily newspapers"
         count={dailyNewspapers.length}
         countLabel="daily newspapers"
@@ -266,13 +273,11 @@ export default function DailyNewspapers() {
             </dl>
 
             <p className="mt-4 text-[12px] leading-6 text-muted">
-              Search wording varies: readers look for a daily newspaper bd, a
-              daily online newspaper in Bangladesh or an all Bangladeshi daily
-              newspaper. The task is the same — find a paper that publishes
-              every day and reach its official edition. For a daily bangla
-              newspaper online, the publisher’s site gives the fastest updates;
-              for a daily bangla newspaper today in page form, use a verified
-              e-paper.
+              Readers use different names for the same task: a daily newspaper
+              of Bangladesh, a daily news paper today or simply dailies. This
+              page helps you find a paper that publishes every day and reach its
+              official edition. Use the publisher’s website for faster updates,
+              or a verified e-paper when you want the printed page.
             </p>
           </div>
 
@@ -359,7 +364,7 @@ export default function DailyNewspapers() {
             {dailyNewspaperFaqs.map((faq) => (
               <details key={faq.question} className="group py-3.5">
                 <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[13px] font-medium text-ink transition-colors group-hover:text-accent">
-                  {faq.question}
+                  <span lang={faq.lang}>{faq.question}</span>
                   <span
                     aria-hidden="true"
                     className="mt-0.5 text-[16px] leading-none text-muted transition-transform group-open:rotate-45"
@@ -367,7 +372,10 @@ export default function DailyNewspapers() {
                     +
                   </span>
                 </summary>
-                <p className="mt-2 max-w-2xl pr-6 text-[12.5px] leading-6 text-ink-soft/90">
+                <p
+                  lang={faq.lang}
+                  className="mt-2 max-w-2xl pr-6 text-[12.5px] leading-6 text-ink-soft/90"
+                >
                   {faq.answer}
                 </p>
               </details>

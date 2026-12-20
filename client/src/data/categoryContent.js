@@ -1,8 +1,20 @@
+import { getCategoryCount } from './publications.js'
+import { formatVerifiedDate } from './siteInfo.js'
+
 /**
  * Original, category-specific guide copy. This content sits alongside the
  * searchable directory and is intentionally written for readers, not repeated
  * keyword lists.
  */
+const verified = formatVerifiedDate()
+const counts = {
+  bangla: getCategoryCount('bangla'),
+  english: getCategoryCount('english'),
+  online: getCategoryCount('online'),
+  agencies: getCategoryCount('agencies'),
+  tv: getCategoryCount('tv'),
+}
+
 export const categoryContent = {
   bangla: {
     heading: 'About the Bangla newspaper list',
@@ -61,6 +73,33 @@ export const categoryContent = {
         label: 'See all English newspapers in Bangladesh',
         to: '/english-newspapers',
         description: 'English-language dailies and business papers.',
+      },
+    ],
+    faqTitle: 'Bangla newspaper questions',
+    faqs: [
+      {
+        question: 'What is the full Bangla newspaper list?',
+        answer: `This page lists ${counts.bangla} Bengali-language newspaper entries in the directory, each linked to the publisher’s official website. The list was last verified ${verified}.`,
+      },
+      {
+        question: 'How many Bangla newspapers are in the list?',
+        answer: `There are ${counts.bangla} Bangla newspaper entries, last verified ${verified}. E-paper editions appear in a separate cross-cutting view, so that category count is different.`,
+      },
+      {
+        question: 'Which are the main Bangla dailies?',
+        answer:
+          'Prothom Alo, Ittefaq, Kaler Kantho, Jugantor and Samakal are national dailies with broad coverage in the list. This is a starting set, not a circulation or popularity ranking.',
+      },
+      {
+        question: 'বাংলাদেশে কতটি বাংলা পত্রিকা আছে?',
+        lang: 'bn',
+        answer: `এই তালিকায় ${counts.bangla}টি বাংলা সংবাদপত্র রয়েছে, সর্বশেষ যাচাই ${verified}। প্রতিটি লিংক প্রকাশকের অফিসিয়াল ওয়েবসাইটে নিয়ে যায়।`,
+      },
+      {
+        question: 'বাংলা পত্রিকার ই-পেপার কোথায়?',
+        lang: 'bn',
+        answer: 'ই-পেপার ডাইরেক্টরিতে যাচাই করা ডিজিটাল সংস্করণের লিংক আছে।',
+        link: { to: '/e-paper', label: 'ই-পেপার দেখুন' },
       },
     ],
   },
@@ -123,6 +162,27 @@ export const categoryContent = {
         label: 'Explore Bangladeshi TV channels',
         to: '/tv-channels',
         description: 'News and current-affairs broadcasters.',
+      },
+    ],
+    faqTitle: 'Online newspaper questions',
+    faqs: [
+      {
+        question: 'What are the online newspapers in Bangladesh?',
+        answer: `The directory lists ${counts.online} online newspapers and news portals in Bangladesh, including bdnews24, Bangla Tribune and Jago News 24. The list was last verified ${verified}.`,
+      },
+      {
+        question: 'Which Bangla online newspapers are most visited?',
+        answer: `The directory does not measure visits or publish a most-visited ranking; it lists ${counts.online} online outlets last verified ${verified}. Use the list to compare sources and open each publisher’s own site.`,
+      },
+      {
+        question: 'বাংলাদেশে কতটি অনলাইন সংবাদপত্র আছে?',
+        lang: 'bn',
+        answer: `এই তালিকায় ${counts.online}টি অনলাইন সংবাদপত্র ও নিউজ পোর্টাল রয়েছে, সর্বশেষ যাচাই ${verified}।`,
+      },
+      {
+        question: 'বাংলা অনলাইন নিউজ পোর্টাল কোথায়?',
+        lang: 'bn',
+        answer: 'bdnews24, Bangla Tribune ও Jago News 24 সহ বাংলা নিউজ পোর্টাল এখানে তালিকাভুক্ত আছে।',
       },
     ],
   },
@@ -234,6 +294,43 @@ export const categoryContent = {
         description: 'Global newspapers and news agencies.',
       },
     ],
+    faqTitle: 'English newspaper questions',
+    faqs: [
+      {
+        question: 'What are the English newspapers in Bangladesh?',
+        answer: `This English newspaper list contains ${counts.english} English-language newspapers and weeklies in Bangladesh, with official links for The Daily Star, Dhaka Tribune, The Financial Express and others. The list was last verified ${verified}.`,
+      },
+      {
+        question: 'How many English newspapers are in the list?',
+        answer: `There are ${counts.english} English newspaper entries, last verified ${verified}. The count includes dailies, business papers and weekly titles in the directory.`,
+      },
+      {
+        question: 'Which English daily should I start with?',
+        answer:
+          'Start with The Daily Star for broad national and international reporting, or Dhaka Tribune for news, business and analysis. The Financial Express is the practical choice for markets; these are starting points, not a ranking.',
+        link: {
+          to: '/top-english-newspapers-in-bangladesh',
+          label: 'See the top 10 English guide',
+        },
+      },
+      {
+        question: 'Where can I read English newspapers online?',
+        answer:
+          'Every entry opens the publisher’s official website, and the e-paper directory lists verified digital editions of several English dailies.',
+        link: { to: '/e-paper', label: 'Browse English e-papers' },
+      },
+      {
+        question: 'বাংলাদেশে কতটি ইংরেজি পত্রিকা আছে?',
+        lang: 'bn',
+        answer: `এই তালিকায় ${counts.english}টি ইংরেজি সংবাদপত্র রয়েছে, সর্বশেষ যাচাই ${verified}।`,
+      },
+      {
+        question: 'ইংরেজি ই-পেপার কোথায় পড়ব?',
+        lang: 'bn',
+        answer: 'যাচাই করা ইংরেজি ডিজিটাল সংস্করণের লিংক ই-পেপার ডাইরেক্টরিতে আছে।',
+        link: { to: '/e-paper', label: 'ই-পেপার দেখুন' },
+      },
+    ],
   },
   tv: {
     heading: 'About television channels in Bangladesh',
@@ -254,6 +351,11 @@ export const categoryContent = {
       'No ranking by audience, reach or influence',
     ],
     related: [
+      {
+        label: 'Tonight’s TV guide',
+        to: '/tv-guide',
+        description: 'What’s on TV tonight in Bangladesh, by weekday.',
+      },
       {
         label: 'Explore online news portals',
         to: '/online-news',
@@ -283,6 +385,39 @@ export const categoryContent = {
       {
         label: 'Banglapedia: Television',
         url: 'https://en.banglapedia.org/index.php/Television',
+      },
+    ],
+    faqTitle: 'TV channel questions',
+    faqs: [
+      {
+        question: 'How many TV channels are in Bangladesh?',
+        answer: `The directory lists ${counts.tv} television channels in Bangladesh, last verified ${verified}. The list covers news, entertainment and state broadcasters with a public website or live page.`,
+      },
+      {
+        question: 'What are the Bangladeshi news channels?',
+        answer:
+          'News channels in the list include Somoy TV, Ekattor TV, Jamuna TV, NTV and RTV, alongside BTV’s state service. Each entry opens the broadcaster’s own site; listing order is editorial.',
+      },
+      {
+        question: 'Where can I watch Bangladeshi TV channels live?',
+        answer:
+          'Open a channel’s official website or live page from its directory card; availability and stream rights are set by the broadcaster. The directory does not host video.',
+      },
+      {
+        question: 'Where is tonight’s TV guide?',
+        answer: 'Tonight’s Bangladesh TV schedule is on the dedicated TV guide page.',
+        link: { to: '/tv-guide', label: 'Open the TV guide' },
+      },
+      {
+        question: 'বাংলাদেশে কতটি টিভি চ্যানেল আছে?',
+        lang: 'bn',
+        answer: `এই তালিকায় ${counts.tv}টি টিভি চ্যানেল রয়েছে, সর্বশেষ যাচাই ${verified}।`,
+      },
+      {
+        question: 'আজ রাতের টিভি গাইড কোথায়?',
+        lang: 'bn',
+        answer: 'আজ রাতের টিভি সময়সূচি আলাদা টিভি গাইড পাতায় আছে।',
+        link: { to: '/tv-guide', label: 'টিভি গাইড দেখুন' },
       },
     ],
   },
@@ -382,6 +517,38 @@ export const categoryContent = {
         label: 'See international publications',
         to: '/international',
         description: 'Global newspapers and broadcasters.',
+      },
+    ],
+    faqTitle: 'News agency questions',
+    faqs: [
+      {
+        question: 'What is a news agency?',
+        answer: `A news agency distributes reporting to newspapers, broadcasters and websites, which then edit and publish it. The directory lists ${counts.agencies} agencies and wire services, last verified ${verified}.`,
+      },
+      {
+        question: 'What are the news agencies in Bangladesh?',
+        answer:
+          'Bangladeshi agencies in the list include BSS, UNB and BNA, each linked to its own site. The entries also include international wire services, and the order is editorial.',
+      },
+      {
+        question: 'What is the difference between a news agency and a newspaper?',
+        answer:
+          'An agency supplies reporting to many outlets; a newspaper publishes its own edition for readers. Agency copy can appear in several papers, which is why the original source is useful.',
+      },
+      {
+        question: 'What are the biggest international news agencies?',
+        answer:
+          'Reuters, AP and AFP are major international services included here, but this directory does not measure size, reach or audience. The list is a finding aid, not a ranking.',
+      },
+      {
+        question: 'সংবাদ সংস্থা কী?',
+        lang: 'bn',
+        answer: 'সংবাদ সংস্থা পত্রিকা, টিভি ও ওয়েবসাইটের জন্য সংবাদ সরবরাহ করে।',
+      },
+      {
+        question: 'বাংলাদেশে কোন সংবাদ সংস্থা আছে?',
+        lang: 'bn',
+        answer: `তালিকায় BSS, UNB ও BNA সহ ${counts.agencies}টি সংবাদ সংস্থা ও ওয়্যার সার্ভিস রয়েছে, সর্বশেষ যাচাই ${verified}।`,
       },
     ],
   },

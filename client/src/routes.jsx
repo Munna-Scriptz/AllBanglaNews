@@ -14,6 +14,7 @@ import Terms from './pages/Terms'
 import TopNewspapers, { TopEnglishNewspapers } from './pages/TopNewspapers'
 import DailyNewspapers from './pages/DailyNewspapers'
 import BanglaNewspapersWorldwide from './pages/BanglaNewspapersWorldwide'
+import IndianBanglaNewspapers from './pages/IndianBanglaNewspapers'
 import TvGuide from './pages/TvGuide'
 import TopicDirectoryPage from './pages/TopicDirectoryPage'
 import NotFound from './pages/NotFound'
@@ -34,6 +35,7 @@ const staticPageComponents = {
   'top-newspapers': <TopNewspapers />,
   'top-english-newspapers': <TopEnglishNewspapers />,
   'bangla-newspapers-worldwide': <BanglaNewspapersWorldwide />,
+  'indian-bangla-newspapers': <IndianBanglaNewspapers />,
   ...topicPageComponents,
   'tv-guide': <TvGuide />,
 }

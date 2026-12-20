@@ -150,7 +150,7 @@ const buildFaq = (meta) => {
       name: item.question,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: item.answer,
+        text: [item.answer, item.link?.label].filter(Boolean).join(' '),
       },
     })),
   }

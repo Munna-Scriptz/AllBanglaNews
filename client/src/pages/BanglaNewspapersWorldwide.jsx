@@ -202,7 +202,14 @@ export default function BanglaNewspapersWorldwide() {
             Bengali-language publications for readers abroad. It is a starting
             point for finding Bengali newspapers worldwide, including community
             and national titles in India, the UK, the USA, Canada and the UAE.
-            Every listing links to the publisher&apos;s official website.
+            For a focused set of titles from India, see{' '}
+            <Link
+              to="/indian-bangla-newspapers"
+              className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+            >
+              Indian Bangla newspapers
+            </Link>
+            . Every listing links to the publisher&apos;s official website.
           </p>
 
           <p className="mt-4 text-[11px] font-medium text-muted">

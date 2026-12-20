@@ -50,13 +50,8 @@ export default function PageHeader({
           </ol>
         </nav>
 
-        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mt-2 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0 flex-1">
-            <p className="eyebrow hidden xl:flex">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              News directory
-            </p>
-
             <h1 className="xl:mt-3 text-[26px] font-semibold leading-[1.06] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[50px]">
               {title}
             </h1>
