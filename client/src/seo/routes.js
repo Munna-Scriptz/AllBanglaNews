@@ -47,7 +47,7 @@ import {
 const categorySeo = {
   bangla: {
     title: (count) => `Bangla Newspaper List — ${count} Newspapers in Bangladesh`,
-    heading: 'Bangla Newspaper List — All Bangla Newspapers in Bangladesh',
+    heading: 'Bangla Newspaper List',
     intro:
       "This all Bangla newspaper list brings together the Bengali-language newspapers in Bangladesh, from national dailies such as Prothom Alo and Ittefaq to regional titles. Looking for a BD newspaper list or a list of Bangladeshi newspapers? Start here. Every entry links to the publisher's official website, where you can find today's news, archived reports and, where available, the e-paper edition.",
     description: (count) =>
