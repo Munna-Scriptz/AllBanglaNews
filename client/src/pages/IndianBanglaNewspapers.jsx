@@ -39,11 +39,6 @@ export default function IndianBanglaNewspapers() {
           >
             Bengali newspapers in India
           </h2>
-          <p className="mt-2 max-w-3xl text-[12.5px] leading-6 text-muted">
-            These are Bengali-language papers published in India, not Bangladeshi
-            editions. Each card opens the publisher&apos;s own site, where current
-            news, archives and e-paper access are described.
-          </p>
 
           <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {indianBanglaPublications.map((item) => (

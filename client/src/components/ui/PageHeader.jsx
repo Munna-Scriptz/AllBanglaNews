@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -18,6 +18,19 @@ export default function PageHeader({
   const [descriptionExpanded, setDescriptionExpanded] = useState(false)
   const descriptionId = useId()
   const metaLabel = meta ?? category?.meta
+
+  const truncatedDescription = useMemo(() => {
+    if (!description) return '';
+
+    const words = description.trim().split(/\s+/);
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
+    const limit = isMobile ? 12 : 25;
+
+    return words.length > limit
+      ? `${words.slice(0, limit).join(' ')}...`
+      : description;
+  }, [description]);
 
   return (
     <header className="border-b border-line bg-surface">
@@ -63,28 +76,42 @@ export default function PageHeader({
             </h1>
 
             {description && (
-              <>
-                <p
-                  id={descriptionId}
-                  className={[
-                    'mt-3 max-w-4xl text-[11px] leading-[1.5] text-ink-soft/90 md:mt-4 md:text-[14.5px] md:leading-[1.9]',
-                    descriptionExpanded
-                      ? ''
-                      : 'max-h-[2.25em] overflow-hidden md:max-h-[2.85em]',
-                  ].join(' ')}
-                >
-                  {description}
-                </p>
-                <button
-                  type="button"
-                  aria-expanded={descriptionExpanded}
-                  aria-controls={descriptionId}
-                  onClick={() => setDescriptionExpanded((value) => !value)}
-                  className="mt-1 text-[11px] font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent md:text-[11.5px]"
-                >
-                  {descriptionExpanded ? '...see less' : '...see more'}
-                </button>
-              </>
+              <p
+                id={descriptionId}
+                className="mt-3 max-w-4xl text-[11px] leading-[1.5] text-ink-soft/90 md:mt-4 md:text-[14.5px] md:leading-[1.9]"
+              >
+                {descriptionExpanded ? (
+                  <>
+                    {description}{' '}
+                    <button
+                      type="button"
+                      aria-expanded="true"
+                      aria-controls={descriptionId}
+                      onClick={() => setDescriptionExpanded(false)}
+                      className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:text-accent"
+                    >
+                      See less
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {truncatedDescription !== description ? (
+                      <>
+                        {truncatedDescription.replace(/\.\.\.$/, '')}{' '}
+                        <button
+                          type="button"
+                          aria-expanded="false"
+                          aria-controls={descriptionId}
+                          onClick={() => setDescriptionExpanded(true)}
+                          className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:text-accent"
+                        >
+                          ...See more
+                        </button>
+                      </>
+                    ) : description}
+                  </>
+                )}
+              </p>
             )}
 
             {notice && (
