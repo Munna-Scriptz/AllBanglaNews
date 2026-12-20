@@ -1,6 +1,7 @@
-import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import PublicationLogo from '../components/newspaper/PublicationLogo'
+import PageHeader from '../components/ui/PageHeader'
 import TopicNavigation from '../components/ui/TopicNavigation'
 import { formatVerifiedDate } from '../data/siteInfo'
 import { getTopicDirectory } from '../data/topicDirectories'
@@ -133,51 +134,18 @@ export default function TopicDirectoryPage({ directoryId }) {
 
   return (
     <>
-      <header className="border-b border-line bg-surface">
-        <div className="shell py-6 md:py-12">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-muted">
-              <li>
-                <Link to="/" className="transition-colors hover:text-ink">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight className="h-3 w-3" strokeWidth={1.8} />
-              </li>
-              <li aria-current="page" className="text-ink-soft">
-                {directory.label}
-              </li>
-            </ol>
-          </nav>
-
-          <p className="eyebrow mt-6">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            {directory.eyebrow}
-          </p>
-
-          <h1 className="mt-3 max-w-3xl text-[34px] font-semibold leading-[1.06] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[48px]">
-            {directory.heading}
-          </h1>
-
-          <p className="mt-4 max-w-3xl text-[13.5px] leading-[1.8] text-ink-soft/90 md:text-[14.5px] md:leading-7">
-            {directory.intro}
-          </p>
-
-          {directory.notice && (
-            <p className="mt-4 max-w-3xl rounded-[10px] border border-line bg-paper px-4 py-3 text-[12px] leading-6 text-ink-soft">
-              {directory.notice}
-            </p>
-          )}
-
-          <TopicNavigation activeId={directory.id} className="mt-6" />
-
-          <p className="mt-4 text-[11px] font-medium text-muted">
-            Reviewed {reviewedLabel} · {publisherCount} source links ·
-            Publisher-owned pages, listed without ranking
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        title={directory.heading}
+        description={directory.intro}
+        breadcrumbLabel={directory.label}
+        notice={directory.notice}
+        count={publisherCount}
+        countLabel="source links"
+        meta={`Reviewed ${reviewedLabel} · Publisher-owned pages, listed without ranking`}
+        showCountVisual={false}
+      >
+        <TopicNavigation activeId={directory.id} className="mt-6" />
+      </PageHeader>
 
       <section
         className="border-b border-line bg-surface py-10 md:py-14"

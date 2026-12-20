@@ -1,3 +1,4 @@
+import { useId, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -10,7 +11,12 @@ export default function PageHeader({
   parent,
   meta,
   breadcrumbLabel,
+  notice,
+  children,
+  showCountVisual = true,
 }) {
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false)
+  const descriptionId = useId()
   const metaLabel = meta ?? category?.meta
 
   return (
@@ -56,9 +62,38 @@ export default function PageHeader({
               {title}
             </h1>
 
-            <p className="mt-3 max-w-4xl text-[11px] text-ink-soft/90 md:mt-4 md:text-[14.5px]">
-              {description}
-            </p>
+            {description && (
+              <>
+                <p
+                  id={descriptionId}
+                  className={[
+                    'mt-3 max-w-4xl text-[11px] leading-[1.5] text-ink-soft/90 md:mt-4 md:text-[14.5px] md:leading-[1.9]',
+                    descriptionExpanded
+                      ? ''
+                      : 'max-h-[2.25em] overflow-hidden md:max-h-[2.85em]',
+                  ].join(' ')}
+                >
+                  {description}
+                </p>
+                <button
+                  type="button"
+                  aria-expanded={descriptionExpanded}
+                  aria-controls={descriptionId}
+                  onClick={() => setDescriptionExpanded((value) => !value)}
+                  className="mt-1 text-[11px] font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent md:text-[11.5px]"
+                >
+                  {descriptionExpanded ? '...see less' : '...see more'}
+                </button>
+              </>
+            )}
+
+            {notice && (
+              <p className="mt-4 max-w-3xl rounded-[10px] border border-line bg-paper px-4 py-3 text-[12px] leading-6 text-ink-soft">
+                {notice}
+              </p>
+            )}
+
+            {children}
 
             <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] font-medium text-muted md:mt-5 md:gap-x-2.5 md:text-[11.5px]">
               <span className="text-ink-soft">
@@ -74,17 +109,19 @@ export default function PageHeader({
             </div>
           </div>
 
-          <div
-            className="hidden shrink-0 flex-col items-end border-l border-line pl-8 md:flex lg:pl-12"
-            aria-hidden="true"
-          >
-            <span className="text-[68px] font-semibold leading-[0.9] tracking-[-0.075em] text-ink/10 lg:text-[80px]">
-              {String(count).padStart(2, '0')}
-            </span>
-            <span className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-              {countLabel}
-            </span>
-          </div>
+          {showCountVisual && count != null && (
+            <div
+              className="hidden shrink-0 flex-col items-end border-l border-line pl-8 md:flex lg:pl-12"
+              aria-hidden="true"
+            >
+              <span className="text-[68px] font-semibold leading-[0.9] tracking-[-0.075em] text-ink/10 lg:text-[80px]">
+                {String(count).padStart(2, '0')}
+              </span>
+              <span className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+                {countLabel}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </header>
