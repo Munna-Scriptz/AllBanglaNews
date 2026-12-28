@@ -1,0 +1,128 @@
+name: IndexNow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Submission mode (bulk = all eligible sitemap URLs)'
+        type: choice
+        required: true
+        default: bulk
+        options:
+          - bulk
+          - auto
+          - urls
+          - dry-run
+          - verify
+      urls:
+        description: 'Canonical URLs for mode=urls (comma- or space-separated)'
+        type: string
+        required: false
+        default: ''
+      base_ref:
+        description: 'Baseline git ref/SHA for mode=auto (default: HEAD~1)'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    name: Notify IndexNow after production deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Check out repository (full history for baseline diff)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run IndexNow (delta / manual)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_MODE: ${{ inputs.mode }}
+          BEFORE_SHA: ${{ github.event.before }}
+          COMMIT_SHA: ${{ github.sha }}
+          URLS_INPUT: ${{ inputs.urls }}
+          BASE_REF_INPUT: ${{ inputs.base_ref }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            echo "Push to main detected: waiting for Vercel production deployment, then submitting delta vs ${BEFORE_SHA}."
+            node scripts/indexnow.mjs \
+              --mode=auto \
+              --base-ref "$BEFORE_SHA" \
+              --commit-sha "$COMMIT_SHA" \
+              --wait-for-deployment
+            exit 0
+          fi
+
+          MODE="${DISPATCH_MODE:-bulk}"
+          echo "Manual workflow_dispatch run (mode=${MODE})."
+
+          case "$MODE" in
+            verify)
+              node scripts/indexnow.mjs --mode=verify
+              ;;
+            dry-run)
+              node scripts/indexnow.mjs --mode=bulk --dry-run
+              ;;
+            bulk)
+              node scripts/indexnow.mjs \
+                --mode=bulk \
+                --commit-sha "$COMMIT_SHA" \
+                --wait-for-deployment
+              ;;
+            auto)
+              BASE="${BASE_REF_INPUT:-HEAD~1}"
+              node scripts/indexnow.mjs \
+                --mode=auto \
+                --base-ref "$BASE" \
+                --commit-sha "$COMMIT_SHA" \
+                --wait-for-deployment
+              ;;
+            urls)
+              if [ -z "${URLS_INPUT//[[:space:],]/}" ]; then
+                echo "Error: the 'urls' input is required when mode=urls." >&2
+                exit 1
+              fi
+              node scripts/indexnow.mjs --mode=urls --urls "$URLS_INPUT"
+              ;;
+            *)
+              echo "Unknown mode: $MODE" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Explain failure
+        if: failure()
+        run: |
+          echo "::notice::IndexNow run failed. Common causes:"
+          echo "- Vercel production deployment did not go live within 12 minutes (check Vercel dashboard; only live deployments are notified)."
+          echo "- Key file check failed: https://www.allbanglanewspapers.news/8f295e5e819c47748d19f40a85b18b21.txt must return HTTP 200 with exact body 8f295e5e819c47748d19f40a85b18b21."
+          echo "- IndexNow 403/422: key ownership/host mismatch. 429: rate limit after retries. 400: malformed payload."
+          echo "- Non-canonical, redirected, noindex or non-production-host URLs are refused by design."
