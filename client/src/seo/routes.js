@@ -413,7 +413,7 @@ export const seoRoutes = [
     label: 'Home',
     categoryId: null,
     pageType: 'CollectionPage',
-    title: 'All Bangla Newspapers — Bangladesh Newspaper List 2026',
+    title: 'All Bangla Newspapers & Bangladesh Newspapers List',
     description: `Bangladesh newspaper list: ${totalOutletCount} outlets — Bangla & English dailies, local papers, e-papers, TV, radio, magazines and online news with official links.`,
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,

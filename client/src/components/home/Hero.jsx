@@ -44,10 +44,10 @@ export default function Hero() {
           {/* Main hero content */}
           <div className="min-w-0 max-w-4xl flex-1">
             <h1 className="mt-2 text-[28px] font-semibold leading-[1.06] tracking-[-0.045em] text-ink min-[480px]:text-[34px] sm:text-[42px] md:text-[50px] lg:text-[54px]">
-              All Bangla Newspapers –
+              All Bangla Newspapers
               <br className="hidden sm:block" />{' '}
               <span className="relative mt-1 inline-block text-[26px] min-[480px]:text-[32px] sm:text-[36px] md:text-[42px] lg:text-[46px] text-accent">
-                Bangladesh Newspaper List
+                in Bangladesh
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 300 20"
@@ -86,9 +86,10 @@ export default function Hero() {
             </h1>
 
             <p className="mt-3 max-w-xl text-[11px] text-ink-soft/90 sm:text-[14px]">
-              Browse national and local newspapers, radio stations, online
-              portals, e-papers, TV channels and international publications in
-              one organised directory.
+              Find Bangladeshi newspapers in one place: discover Bangla and
+              English newspapers, national and regional publications, online
+              news portals, e-papers, TV channels, radio stations and magazines,
+              with direct links to official websites.
             </p>
 
             <HeroSearch />
