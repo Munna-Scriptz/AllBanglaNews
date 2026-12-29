@@ -56,6 +56,7 @@ const buildEntries = (entries) =>
 const entertainmentSources = [
   {
     id: 'cinemawala-news',
+    publicationId: 'cinemawala-news',
     group: 'specialist',
     name: 'Cinemawala News',
     url: 'https://cinemawalanews.com/',
@@ -67,6 +68,7 @@ const entertainmentSources = [
   },
   {
     id: 'chobir-kagoj',
+    publicationId: 'chobir-kagoj',
     group: 'specialist',
     name: 'Chobir Kagoj',
     banglaName: 'ছবির কাগজ',
@@ -703,6 +705,7 @@ const healthSources = [
 const agricultureSources = [
   {
     id: 'agriculture-the-agro-news',
+    publicationId: 'the-agro-news',
     group: 'specialist',
     name: 'The Agro News',
     url: 'https://theagronews.com/',
@@ -721,6 +724,7 @@ const agricultureSources = [
   },
   {
     id: 'agriculture-agrinewsbd',
+    publicationId: 'agrinewsbd',
     group: 'specialist',
     name: 'AgriNewsBD',
     url: 'https://agrinewsbd.com/',

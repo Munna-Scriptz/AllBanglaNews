@@ -5,13 +5,13 @@
  * cards and structured data never show conflicting "last checked" claims.
  * Publication dates stay with their editorial datasets.
  */
-export const LAST_VERIFIED = '2026-12-15'
-export const DAILY_NEWSPAPERS_LAST_VERIFIED = '2026-12-15'
-export const WORLDWIDE_LAST_VERIFIED = '2026-12-15'
-export const TOP_NEWSPAPERS_LAST_VERIFIED = '2026-12-15'
-export const TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED = '2026-12-15'
-export const TOPIC_DIRECTORIES_LAST_REVIEWED = '2026-12-15'
-export const TV_GUIDE_LAST_REVIEWED = '2026-12-15'
+export const LAST_VERIFIED = '2026-12-29'
+export const DAILY_NEWSPAPERS_LAST_VERIFIED = '2026-12-29'
+export const WORLDWIDE_LAST_VERIFIED = '2026-12-29'
+export const TOP_NEWSPAPERS_LAST_VERIFIED = '2026-12-29'
+export const TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED = '2026-12-29'
+export const TOPIC_DIRECTORIES_LAST_REVIEWED = '2026-12-29'
+export const TV_GUIDE_LAST_REVIEWED = '2026-12-29'
 
 /**
  * Contact mailbox for directory corrections.

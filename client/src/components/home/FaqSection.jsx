@@ -6,10 +6,7 @@ import {
   publications,
 } from '../../data/publications'
 import { formatVerifiedDate } from '../../data/siteInfo'
-import {
-  topicSourceCount,
-  totalOutletCount,
-} from '../../data/directoryStats'
+import { totalOutletCount } from '../../data/directoryStats'
 
 const categoryCount = categories.length
 const publicationCount = publications.filter(
@@ -23,7 +20,7 @@ const categoryEntryTotal = categories
 const faqs = [
   {
     question: 'How many publications are in the directory?',
-    answer: `The directory currently lists ${totalOutletCount} unique outlets across ${categoryCount} categories: ${publicationCount} publications and ${radioCount} radio stations in the main directory, plus ${topicSourceCount} specialist, platform and official sources linked from the topic directories. That includes national and local newspapers, online news portals, business and financial publications, magazines, TV channels, radio stations, news agencies and international publications. E-paper editions are counted separately as a cross-cutting view. Each outlet is counted once, regardless of how many views it appears in.`,
+    answer: `The directory currently lists ${totalOutletCount} unique outlets across ${categoryCount} categories: ${publicationCount} publications and ${radioCount} radio stations. That includes national and local newspapers, online news portals, business and financial publications, magazines, TV channels, radio stations, news agencies and international publications. E-paper editions are counted separately as a cross-cutting view. Each outlet is counted once, regardless of how many views it appears in.`,
   },
   {
     question: 'Why do the category counts add up to more than the total?',

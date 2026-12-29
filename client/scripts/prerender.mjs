@@ -6,10 +6,7 @@ import {
   getCategoryCount,
   publications,
 } from '../src/data/publications.js'
-import {
-  topicSourceCount,
-  totalOutletCount,
-} from '../src/data/directoryStats.js'
+import { totalOutletCount } from '../src/data/directoryStats.js'
 import { buildHeadTags } from '../src/seo/head.js'
 import { getPageMeta, seoRoutes } from '../src/seo/routes.js'
 import { buildSchemas } from '../src/seo/schema.js'
@@ -243,7 +240,7 @@ You are welcome to crawl, quote and summarise this directory. Use the canonical 
 
 ## What the site provides
 
-- A searchable directory of ${totalOutletCount} unique outlets: ${publicationCount} publications and ${radioCount} radio stations in the main directory, plus ${topicSourceCount} specialist, platform and official sources linked from the topic directories.
+- A searchable directory of ${totalOutletCount} unique outlets: ${publicationCount} publications and ${radioCount} radio stations.
 - Category lists for Bangla newspapers, local newspapers across eight divisions, radio stations, online news, business and finance, e-papers, English newspapers, magazines, TV channels, news agencies and international media.
 - A dedicated page for each of Bangladesh's eight divisions: Dhaka, Chattogram, Rajshahi, Khulna, Barishal, Sylhet, Rangpur and Mymensingh.
 - Direct links to each publisher or broadcaster's official website. The directory does not host or republish news articles.

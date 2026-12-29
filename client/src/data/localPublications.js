@@ -679,7 +679,7 @@ export const localPublications = [
     'kuakata-news',
     'Kuakata News',
     'Patuakhali',
-    'https://kuakatanews.com/',
+    'https://kuakatanews.com.bd/',
     'A Patuakhali news site focused on Kuakata and the district.',
   ),
   local(

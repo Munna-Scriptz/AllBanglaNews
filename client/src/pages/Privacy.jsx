@@ -36,7 +36,7 @@ export default function Privacy() {
       <p>
         You can opt out of personalized advertising through{' '}
         <a
-          href="https://myaccount.google.com/ads-settings"
+          href="https://myadcenter.google.com/"
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
