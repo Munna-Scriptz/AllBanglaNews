@@ -30,7 +30,6 @@ import { topicDirectoryList } from '../data/topicDirectories.js'
 import {
   TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
   TOP_NEWSPAPERS_LAST_VERIFIED,
-  TV_GUIDE_LAST_REVIEWED,
   WORLDWIDE_LAST_VERIFIED,
 } from '../data/siteInfo.js'
 import { tvGuideFaqs } from '../data/tvGuide.js'
@@ -344,14 +343,16 @@ export const staticPageRoutes = [
       path: '/tv-channels',
     },
     pageType: 'WebPage',
-    title: 'TV Guide Tonight in Bangladesh – Weekly TV Schedule',
+    title: 'TV Guide Bangladesh Today – Live TV Schedule & Programs',
     description:
-      "Use this Bangladesh TV schedule to see what's on TV tonight in Bangladesh: weekly programme times and categories for BTV, NTV, RTV, ATN Bangla and Maasranga TV.",
+      "Today's programmes and channel-wise schedules in Bangladesh Standard Time (BST). See what's on TV tonight on BTV, NTV, RTV, ATN Bangla and Maasranga TV.",
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
-    imageAlt: 'TV guide tonight in Bangladesh – today’s TV schedule',
+    imageAlt: 'TV Guide Bangladesh Today – live TV schedule and programmes',
     faqs: tvGuideFaqs,
-    dateModified: TV_GUIDE_LAST_REVIEWED,
+    // WebPage content update date; the schedule review date itself stays
+    // TV_GUIDE_LAST_REVIEWED so timings are never claimed re-verified.
+    dateModified: '2026-12-29',
   },
   // Editorial "top newspaper" guides. Add future top-N sets here (like
   // categoryRoutes) so route + SEO metadata stays in one place.

@@ -4,7 +4,6 @@ import {
   featuredPublications,
   getCategory,
   getCategoryCount,
-  publications,
 } from '../../data/publications'
 import PublicationLogo from '../newspaper/PublicationLogo'
 import { totalOutletCount } from '../../data/directoryStats'
@@ -156,7 +155,7 @@ export default function Hero() {
                   </p>
 
                   <span className="text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
-                    {publications.length} indexed
+                    {totalOutletCount} indexed
                   </span>
                 </div>
               </div>
