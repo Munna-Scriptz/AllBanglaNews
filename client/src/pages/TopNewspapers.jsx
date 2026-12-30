@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react'
+
+import { ArrowRight, ArrowUpRight, ChevronDown, Info } from 'lucide-react'
 import { Link } from 'react-router'
 import PublicationLogo from '../components/newspaper/PublicationLogo'
 import PageHeader from '../components/ui/PageHeader'
@@ -24,180 +25,320 @@ const externalLinkClass =
 const internalLinkClass =
   'font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent'
 
+const sectionClass = 'border-b border-line py-7 sm:py-9'
+const headingClass =
+  'text-xl font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-2xl'
+const bodyClass = 'text-xs leading-[1.7] text-ink-soft/90 sm:text-[12.5px]'
+const labelClass =
+  'text-[9px] font-semibold uppercase tracking-[0.12em] text-muted'
+
 const exploreLinks = [
   {
     to: '/daily-newspapers',
     label: 'Bangladesh daily newspaper list',
-    description: 'Daily-published Bangla and English titles in one curated list.',
+    description: 'Daily-published Bangla and English titles.',
   },
   {
     to: '/',
     label: 'Complete newspaper directory',
-    description: 'Every publication and media outlet in one searchable index.',
+    description: 'Search the complete publication index.',
   },
   {
     to: '/bangla-newspapers',
     label: 'All Bangla newspapers',
-    description: 'The full Bengali-language list behind this selection.',
+    description: 'The complete Bengali-language list.',
   },
   {
     to: '/english-newspapers',
     label: 'English newspapers in Bangladesh',
-    description: 'English-language dailies, weeklies and business papers.',
+    description: 'English-language dailies and other publications.',
   },
   {
     to: '/top-english-newspapers-in-bangladesh',
-    label: 'Top 10 English newspapers in Bangladesh',
-    description: 'A short list of major English dailies with official links.',
+    label: 'Top 10 English newspapers',
+    description: 'A curated list of major English publications.',
   },
   {
     to: '/e-paper',
     label: 'Bangladeshi e-papers',
-    description: 'Digital editions, including the four verified on this page.',
+    description: 'Digital newspaper editions and official links.',
   },
 ]
+
+function SectionHeading({ id, title, description, action }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="min-w-0">
+        <h2 id={id} className={headingClass}>
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-muted">
+            {description}
+          </p>
+        )}
+      </div>
+      {action}
+    </div>
+  )
+}
+
+function ExternalLink({ href, children, className }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(externalLinkClass, className)}
+    >
+      {children}
+      <ArrowUpRight
+        className="h-3 w-3 shrink-0"
+        strokeWidth={1.8}
+        aria-hidden="true"
+      />
+    </a>
+  )
+}
+
+function DataNote() {
+  return (
+    <details className="group mt-3 w-fit max-w-full">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[10.5px] font-medium text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+        <Info className="h-3.5 w-3.5" strokeWidth={1.8} />
+        About this data
+        <span className="text-[11px] transition-transform group-open:rotate-180">
+          ↓
+        </span>
+      </summary>
+      <div className="mt-2 max-w-xl rounded-lg border border-line bg-surface p-3 text-[11px] leading-5 text-muted">
+        Founding dates, publishers, organisations and headquarters are based on
+        available publisher information and public reference sources. E-paper
+        availability is checked separately. Information may change, so use the
+        linked official sources for the latest details.
+      </div>
+    </details>
+  )
+}
+
+function NewspaperEntry({ entry }) {
+  const { publication } = entry
+  const headingId = `newspaper-${entry.publicationId}`
+
+  return (
+    <article className="py-4 sm:py-5" aria-labelledby={headingId}>
+      <div className="flex items-start gap-2.5 sm:gap-3">
+        <span
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold tabular-nums text-white sm:h-8 sm:w-8 sm:text-[13px]"
+          aria-label={`Rank ${entry.rank}`}
+        >
+          {entry.rank}
+        </span>
+
+        <PublicationLogo
+          publication={publication}
+          className="h-14 w-20 shrink-0 sm:h-16 sm:w-24"
+        />
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <h3
+              id={headingId}
+              className="text-[18px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[20px]"
+            >
+              {entry.displayName}
+            </h3>
+            <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-ink-soft">
+              {publication.language}
+            </span>
+          </div>
+
+          {publication.banglaName && (
+            <p lang="bn" className="mt-0.5 text-xs leading-5 text-muted">
+              {publication.banglaName}
+            </p>
+          )}
+
+          <p className="mt-2 line-clamp-2 max-w-3xl text-xs leading-[1.65] text-ink-soft/90">
+            {entry.summary}
+          </p>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+            <ExternalLink href={publication.website}>
+              Official website
+            </ExternalLink>
+
+            {entry.epaper.url && (
+              <ExternalLink href={entry.epaper.url}>
+                {entry.epaper.label || 'E-paper'}
+              </ExternalLink>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <details className="group mt-3">
+        <summary className="inline-flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-xs font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">View details</span>
+          <span className="hidden group-open:inline">Hide details</span>
+          <ChevronDown
+            className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+        </summary>
+
+        <div className="mt-3 rounded-[8px] border border-line bg-surface p-3.5 sm:p-4">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+            <div className="min-w-0">
+              <dt className={labelClass}>Established</dt>
+              <dd className="mt-1 text-xs leading-4 text-ink-soft">
+                <span className="font-medium text-ink tabular-nums">
+                  {entry.established}
+                </span>
+                <span className="mt-1 block text-[11px] leading-4 text-muted">
+                  {entry.establishedDetail}
+                </span>
+              </dd>
+            </div>
+
+            <div className="min-w-0">
+              <dt className={labelClass}>Publisher</dt>
+              <dd className="mt-1 text-xs leading-5 text-ink-soft">
+                {entry.publisher}
+              </dd>
+            </div>
+
+            <div className="min-w-0">
+              <dt className={labelClass}>Organisation</dt>
+              <dd className="mt-1 text-xs leading-5 text-ink-soft">
+                {entry.organisation}
+              </dd>
+            </div>
+
+            <div className="min-w-0">
+              <dt className={labelClass}>Headquarters</dt>
+              <dd className="mt-1 text-xs leading-5 text-ink-soft">
+                {entry.headquarters}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-4 border-t border-line pt-3">
+            <h4 className={labelClass}>Description</h4>
+            <p className="mt-1.5 text-xs leading-[1.7] text-ink-soft/90">
+              {entry.summary}
+            </p>
+          </div>
+
+          <div className="mt-4">
+            <h4 className={labelClass}>Coverage areas</h4>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {entry.coverage.map((area) => (
+                <li
+                  key={area}
+                  className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10.5px] leading-4 text-ink-soft"
+                >
+                  {area}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[11px] leading-5 text-muted">
+              <span className="font-medium text-ink-soft">
+                E-paper availability:
+              </span>{' '}
+              {entry.epaper.note}
+            </p>
+            <ExternalLink href={entry.wikipedia} className="shrink-0 text-xs">
+              Reference entry
+            </ExternalLink>
+          </div>
+        </div>
+      </details>
+    </article>
+  )
+}
 
 export default function TopNewspapers() {
   return (
     <>
-      <header className="border-b border-line bg-surface">
-        <div className="shell py-6 md:py-12">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-muted">
-              <li>
-                <Link to="/" className="transition-colors hover:text-ink">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight className="h-3 w-3" strokeWidth={1.8} />
-              </li>
-              <li aria-current="page" className="text-ink-soft">
-                Top 10 newspapers
-              </li>
-            </ol>
-          </nav>
+      <PageHeader
+        title="Top 10 Newspapers in Bangladesh"
+        description="Explore ten notable national newspapers in Bangladesh, covering Bangla and English publications. Compare their founding dates, publishers, coverage areas and official websites. This is an editorially curated selection, not an official ranking."
+        breadcrumbLabel="Top 10 newspapers"
+        count={topNewspapers.length}
+        countLabel="newspapers"
+        meta={`Last verified: ${formatVerifiedDate(TOP_NEWSPAPERS_LAST_VERIFIED)} · Editorially curated selection, not an official ranking`}
+      />
 
-          <p className="eyebrow mt-6">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            Editorial guide
-          </p>
-
-          <h1 className="mt-3 max-w-3xl text-[34px] font-semibold leading-[1.06] tracking-[-0.05em] text-ink sm:text-[42px] md:text-[48px]">
-            Top 10 Newspapers in Bangladesh
-          </h1>
-
-          <p className="mt-4 max-w-3xl text-[13.5px] leading-[1.8] text-ink-soft/90 md:text-[14.5px] md:leading-7">
-            Bangladesh publishes hundreds of newspapers, and the national dailies
-            carry most of the political, economic and regional reporting that
-            readers follow each morning. This guide narrows the field to ten
-            notable national titles, Bangla and English, with their founding
-            dates, publishers, coverage areas and official websites. Every
-            detail was checked against the publisher’s own site or a public
-            record.
-          </p>
-
-          <p className="mt-4 text-[11px] font-medium text-muted">
-            Last verified: {formatVerifiedDate(TOP_NEWSPAPERS_LAST_VERIFIED)} ·
-            Editorially curated selection, not an official ranking
-          </p>
-        </div>
-      </header>
-
+      {/* Quick comparison */}
       <section
-        className="border-b border-line bg-surface py-10 md:py-14"
+        className={cn(sectionClass, 'bg-surface')}
         aria-labelledby="comparison-heading"
       >
         <div className="shell">
-          <h2
+          <SectionHeading
             id="comparison-heading"
-            className="text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]"
-          >
-            Quick comparison
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-muted">
-            Rank, language, year of first publication and the official website
-            for each newspaper. Links open the publisher’s own site in a new
-            tab.
-          </p>
+            title="Quick comparison"
+            description="Compare the language, founding year and official websites at a glance."
+          />
 
-          <div className="mt-6 -mx-1 overflow-x-auto px-1">
-            <table className="w-full min-w-[660px] border-collapse text-left">
+          <div className="mt-4 -mx-1 overflow-x-auto px-1">
+            <table className="w-full min-w-[580px] border-collapse text-left">
               <caption className="sr-only">
-                The ten newspapers in this guide with their rank, language, year
-                established and official website
+                Ten selected newspapers, their rank, language, establishment
+                year and official websites.
               </caption>
               <thead>
-                <tr className="border-y border-line-strong bg-paper">
-                  <th
-                    scope="col"
-                    className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"
-                  >
-                    Rank
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"
-                  >
-                    Newspaper
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"
-                  >
-                    Language
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"
-                  >
-                    Established
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"
-                  >
-                    Official website
-                  </th>
+                <tr className="border-y border-line bg-paper">
+                  {['Rank', 'Newspaper', 'Language', 'Established', 'Website'].map(
+                    (heading) => (
+                      <th
+                        key={heading}
+                        scope="col"
+                        className="px-2.5 py-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted"
+                      >
+                        {heading}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {topNewspapers.map((entry) => (
                   <tr
                     key={entry.publicationId}
-                    className="border-b border-line align-top last:border-b-0"
+                    className="border-b border-line last:border-0"
                   >
+                    <td className="px-2.5 py-2 text-[11px] tabular-nums text-muted">
+                      {String(entry.rank).padStart(2, '0')}
+                    </td>
                     <th
                       scope="row"
-                      className="px-3 py-3 text-[12px] font-semibold tabular-nums text-ink-soft"
+                      className="px-2.5 py-2 text-[11.5px] font-medium text-ink"
                     >
-                      {entry.rank}
-                    </th>
-                    <td className="px-3 py-3 text-[12.5px] font-medium text-ink">
                       {entry.displayName}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-[12px] text-ink-soft">
+                    </th>
+                    <td className="px-2.5 py-2 text-[11px] text-ink-soft">
                       {entry.publication.language}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-[12px] tabular-nums text-ink-soft">
+                    <td className="px-2.5 py-2 text-[11px] tabular-nums text-ink-soft">
                       {entry.established}
                     </td>
-                    <td className="px-3 py-3 text-[12px]">
+                    <td className="px-2.5 py-2">
                       <a
                         href={entry.publication.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-ink underline underline-offset-4 hover:text-accent"
                       >
-                        Visit site
-                        <ArrowUpRight
-                          className="h-3 w-3"
-                          strokeWidth={2}
-                          aria-hidden="true"
-                        />
+                        Visit
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                         <span className="sr-only">
-                          {entry.displayName} official website (opens in a new
-                          tab)
+                          {entry.displayName} official website
                         </span>
                       </a>
                     </td>
@@ -207,270 +348,102 @@ export default function TopNewspapers() {
             </table>
           </div>
 
-          <p className="mt-2 text-[11px] text-muted sm:hidden">
-            Scroll the table sideways to see every column.
+          <p className="mt-1.5 text-[10px] text-muted sm:hidden">
+            Swipe horizontally to see all columns.
           </p>
         </div>
       </section>
 
+      {/* Individual newspaper details */}
       <section
-        className="border-b border-line bg-paper py-10 md:py-14"
+        className={cn(sectionClass, 'bg-paper')}
         aria-labelledby="newspapers-heading"
       >
         <div className="shell">
-          <h2
+          <SectionHeading
             id="newspapers-heading"
-            className="text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]"
-          >
-            The ten newspapers, one by one
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-muted">
-            Founding dates, publishers and coverage areas come from each
-            publisher’s website and its public encyclopaedia entry. E-paper
-            links are included only where the edition was reachable.
-          </p>
+            title="The ten newspapers, one by one"
+            description="Publication details, coverage areas and direct links to official sources."
+          />
 
-          <div className="mt-8 space-y-8 md:space-y-10">
-            {topNewspapers.map((entry) => {
-              const { publication } = entry
+          <DataNote />
 
-              return (
-                <article
-                  key={entry.publicationId}
-                  className="border-t border-line pt-7 first:border-t-0 first:pt-0 sm:pt-8"
-                  aria-labelledby={`newspaper-${entry.publicationId}`}
-                >
-
-                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                    <div className="flex min-w-0 items-center gap-3 sm:contents">
-                      <span
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-accent bg-accent/90 text-[12px] font-bold tabular-nums text-white shadow-sm"
-                        aria-hidden="true"
-                      >
-                        {String(entry.rank).padStart(2, '0')}
-                      </span>
-
-                      <PublicationLogo
-                        publication={publication}
-                        className="h-10 w-[76px] shrink-0 sm:h-12 sm:w-[100px]"
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <h3
-                          id={`newspaper-${entry.publicationId}`}
-                          className="text-[17px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[21px]"
-                        >
-                          {entry.displayName}
-                        </h3>
-
-                        {publication.banglaName && (
-                          <p
-                            lang="bn"
-                            className="mt-0.5 text-[12px] leading-5 text-muted sm:text-[13px]"
-                          >
-                            {publication.banglaName}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end sm:ml-auto">
-                      <span className="rounded-full border border-line-strong bg-surface px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-soft">
-                        {publication.language}
-                      </span>
-                    </div>
-                  </div>
-
-
-                  <dl className="mt-4 grid gap-x-6 gap-y-2 text-[11.5px] leading-5 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                      <dt className="font-semibold uppercase tracking-[0.12em] text-muted text-[9.5px]">
-                        Established
-                      </dt>
-                      <dd className="mt-0.5 text-ink-soft">
-                        {entry.established} · {entry.establishedDetail}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold uppercase tracking-[0.12em] text-muted text-[9.5px]">
-                        Publisher
-                      </dt>
-                      <dd className="mt-0.5 text-ink-soft">{entry.publisher}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold uppercase tracking-[0.12em] text-muted text-[9.5px]">
-                        Organisation
-                      </dt>
-                      <dd className="mt-0.5 text-ink-soft">
-                        {entry.organisation}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold uppercase tracking-[0.12em] text-muted text-[9.5px]">
-                        Headquarters
-                      </dt>
-                      <dd className="mt-0.5 text-ink-soft">
-                        {entry.headquarters}
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <p className="mt-4 max-w-3xl text-[13px] leading-[1.8] text-ink-soft/90 sm:text-[13.5px] sm:leading-7">
-                    {entry.summary}
-                  </p>
-
-                  <div className="mt-3.5">
-                    <h4 className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">
-                      Coverage areas
-                    </h4>
-                    <ul className="mt-2 flex flex-wrap gap-1.5">
-                      {entry.coverage.map((area) => (
-                        <li
-                          key={area}
-                          className="rounded-full border border-line bg-surface px-2.5 py-1 text-[10.5px] leading-4 text-ink-soft"
-                        >
-                          {area}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11.5px] text-muted">
-                    <a
-                      href={publication.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={externalLinkClass}
-                    >
-                      Official website
-                      <ArrowUpRight
-                        className="h-3 w-3"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                    </a>
-                    {entry.epaper.url ? (
-                      <a
-                        href={entry.epaper.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={externalLinkClass}
-                      >
-                        {entry.epaper.label}
-                        <ArrowUpRight
-                          className="h-3 w-3"
-                          strokeWidth={2}
-                          aria-hidden="true"
-                        />
-                      </a>
-                    ) : (
-                      <span>{entry.epaper.note}</span>
-                    )}
-                    <a
-                      href={entry.wikipedia}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={externalLinkClass}
-                    >
-                      Reference entry
-                      <ArrowUpRight
-                        className="h-3 w-3"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </p>
-
-                  {entry.epaper.url && (
-                    <p className="mt-2 text-[10.5px] text-muted">
-                      {entry.epaper.note}
-                    </p>
-                  )}
-                </article>
-              )
-            })}
+          <div className="mt-4 divide-y divide-line border-y border-line">
+            {topNewspapers.map((entry) => (
+              <NewspaperEntry
+                key={entry.publicationId}
+                entry={entry}
+              />
+            ))}
           </div>
         </div>
       </section>
 
+      {/* Language comparison */}
       <section
-        className="border-b border-line bg-surface py-10 md:py-14"
+        className={cn(sectionClass, 'bg-surface')}
         aria-labelledby="language-heading"
       >
         <div className="shell">
-          <h2
+          <SectionHeading
             id="language-heading"
-            className="text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]"
-          >
-            Bangla and English newspapers compared
-          </h2>
-          <p className="mt-2 max-w-3xl text-[13px] leading-[1.8] text-ink-soft/90 sm:text-[13.5px] sm:leading-7">
+            title="Bangla and English newspapers compared"
+            description="A brief look at the two main publication languages represented in this selection."
+          />
+
+          <p className={cn(bodyClass, 'mt-3 max-w-3xl')}>
             Nine of the ten papers here publish in Bangla and one publishes in
-            English, which mirrors the market: Bengali titles dominate the print
-            run, while English titles serve a smaller but influential readership.
-            Both groups are part of the same press industry, and several
-            companies own papers in each language.
+            English. Bengali titles make up a larger share of the national
+            newspaper market, while English publications serve a smaller but
+            influential readership. Both groups contribute to Bangladesh's
+            press industry.
           </p>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[10px] border border-line bg-paper p-5">
-              <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border border-line bg-paper p-3.5">
+              <h3 className="text-[13px] font-semibold text-ink">
                 Bangla newspapers
               </h3>
-              <p className="mt-2 text-[12.5px] leading-6 text-ink-soft/90">
-                Published in Bengali for readers across Bangladesh, with wider
-                district coverage, more regional pages and a larger share of the
-                national print readership. Most of the titles in this list belong
-                to this group.
+              <p className="mt-1.5 text-[11.5px] leading-5 text-muted">
+                Published in Bengali for readers across Bangladesh, with
+                national and regional reporting.
               </p>
               <Link
                 to="/bangla-newspapers"
-                className="group mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink transition-colors hover:text-accent"
+                className="group mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-ink hover:text-accent"
               >
                 Browse Bangla newspapers
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                  strokeWidth={1.8}
-                  aria-hidden="true"
-                />
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            <div className="rounded-[10px] border border-line bg-paper p-5">
-              <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
+            <div className="rounded-lg border border-line bg-paper p-3.5">
+              <h3 className="text-[13px] font-semibold text-ink">
                 English newspapers
               </h3>
-              <p className="mt-2 text-[12.5px] leading-6 text-ink-soft/90">
-                Published in English for professionals, researchers, diplomats
-                and international readers. Fewer titles, but often with long-form
-                analysis, business reporting and opinion aimed at readers outside
-                Bangladesh.
+              <p className="mt-1.5 text-[11.5px] leading-5 text-muted">
+                English-language publications covering national affairs,
+                business, research, opinion and international topics.
               </p>
               <Link
                 to="/english-newspapers"
-                className="group mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink transition-colors hover:text-accent"
+                className="group mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-ink hover:text-accent"
               >
                 Browse English newspapers
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                  strokeWidth={1.8}
-                  aria-hidden="true"
-                />
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
 
-          <div className="mt-8 border-t border-line pt-6">
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-              What changes between the two
-            </h3>
-            <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 border-t border-line pt-4">
+            <h3 className={labelClass}>What changes between the two</h3>
+            <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {comparisonFactors.map((factor) => (
-                <li key={factor.title} className="min-w-0">
-                  <p className="text-[12.5px] font-medium leading-5 text-ink">
+                <li key={factor.title}>
+                  <p className="text-[11.5px] font-medium text-ink">
                     {factor.title}
                   </p>
-                  <p className="mt-1 text-[11.5px] leading-5 text-muted">
+                  <p className="mt-0.5 text-[11px] leading-5 text-muted">
                     {factor.description}
                   </p>
                 </li>
@@ -480,23 +453,21 @@ export default function TopNewspapers() {
         </div>
       </section>
 
+      {/* Methodology */}
       <section
-        className="border-b border-line bg-paper py-10 md:py-14"
+        className={cn(sectionClass, 'bg-paper')}
         aria-labelledby="methodology-heading"
       >
         <div className="shell">
-          <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-            <div className="min-w-0">
-              <h2
-                id="methodology-heading"
-                className="text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]"
-              >
+          <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+            <div>
+              <h2 id="methodology-heading" className={headingClass}>
                 How this list was compiled
               </h2>
 
-              <div className="mt-4 max-w-3xl space-y-3.5 text-[13px] leading-[1.8] text-ink-soft/90 sm:text-[13.5px] sm:leading-7">
+              <div className={cn(bodyClass, 'mt-3 space-y-2.5')}>
                 <p>
-                  We started with the national dailies already listed in the{' '}
+                  We started with national dailies listed in the{' '}
                   <Link to="/bangla-newspapers" className={internalLinkClass}>
                     Bangla newspaper directory
                   </Link>{' '}
@@ -504,37 +475,35 @@ export default function TopNewspapers() {
                   <Link to="/english-newspapers" className={internalLinkClass}>
                     English newspaper directory
                   </Link>
-                  , then kept the titles whose founding date, publisher or owning
-                  group and official website could all be confirmed.
+                  , then selected titles whose founding date, publisher or
+                  owning group and official website could be confirmed.
                 </p>
+
                 <p>
-                  The order weighs five things together: how long a paper has
-                  published, whether it reports nationally, how many sections a
-                  reader can reach, whether its website and digital edition work,
-                  and how often it appears in public discussion of the
-                  Bangladeshi press. No single factor decides a position.
+                  The selection considers publication history, national
+                  reporting, available sections, digital accessibility and
+                  public discussion of the Bangladeshi press. No single factor
+                  determines a position.
                 </p>
+
                 <p>
-                  Circulation and readership figures are deliberately left out.
-                  The numbers that exist are declared by publishers or collected
-                  at different times, and using them side by side would suggest a
-                  precision the data does not support. Read the list as a
-                  starting point for choosing a daily, not as a league table.
+                  Circulation and readership figures are excluded because
+                  available figures are publisher-declared or collected at
+                  different times. This list is a starting point for choosing
+                  a newspaper, not a definitive league table.
                 </p>
               </div>
             </div>
 
-            <div className="min-w-0">
-              <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-                What the order considers
-              </h3>
-              <ul className="mt-3 divide-y divide-line border-y border-line">
+            <div>
+              <h3 className={labelClass}>What the selection considers</h3>
+              <ul className="mt-2 divide-y divide-line border-y border-line">
                 {rankingFactors.map((factor) => (
-                  <li key={factor.title} className="py-3">
-                    <p className="text-[12.5px] font-medium leading-5 text-ink">
+                  <li key={factor.title} className="py-2">
+                    <p className="text-[11.5px] font-medium text-ink">
                       {factor.title}
                     </p>
-                    <p className="mt-0.5 text-[11.5px] leading-5 text-muted">
+                    <p className="mt-0.5 text-[11px] leading-5 text-muted">
                       {factor.description}
                     </p>
                   </li>
@@ -543,64 +512,63 @@ export default function TopNewspapers() {
             </div>
           </div>
 
-          <p className="mt-8 max-w-4xl border-l-2 border-accent/40 bg-surface px-4 py-3.5 text-[12px] leading-6 text-ink-soft/90">
-            <strong className="font-semibold text-ink">
+          <p className="mt-5 rounded-md border-l-2 border-accent/50 bg-surface px-3 py-2.5 text-[11px] leading-5 text-ink-soft">
+            <strong className="text-ink">
               This is not an official ranking.
             </strong>{' '}
             No government body or independent auditor publishes a complete,
-            current readership table for Bangladeshi newspapers. Positions here
-            reflect documented facts and editorial judgement, and they are not a
-            statement about circulation, advertising rates or editorial quality.
+            current readership table for Bangladeshi newspapers. Positions
+            reflect documented facts and editorial judgement, not verified
+            circulation, advertising rates or editorial quality.
           </p>
         </div>
       </section>
 
+      {/* Choosing a newspaper */}
       <section
-        className="border-b border-line bg-paper py-10 md:py-14"
+        className={cn(sectionClass, 'bg-paper')}
         aria-labelledby="choosing-heading"
       >
-        <div className="shell grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+        <div className="shell grid gap-4 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
           <div>
-            <h2
-              id="choosing-heading"
-              className="text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]"
-            >
+            <h2 id="choosing-heading" className={headingClass}>
               How to choose a newspaper in Bangladesh
             </h2>
-            <p className="mt-3 max-w-md text-[12.5px] leading-6 text-muted">
-              A daily becomes useful when it matches the news you actually read.
-              Five practical checks before you settle on one.
+            <p className="mt-2 max-w-md text-xs leading-5 text-muted">
+              Five practical checks to help find a newspaper that matches
+              the news you read.
             </p>
           </div>
 
-          <ol className="space-y-4">
+          <ol className="grid gap-3 sm:grid-cols-2">
             {choosingFactors.map((factor, index) => (
-              <li key={factor.title} className="flex gap-3">
+              <li key={factor.title} className="flex gap-2.5">
                 <span
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line-strong bg-surface text-[10px] font-semibold tabular-nums text-ink-soft"
+                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-line bg-surface text-[9px] font-semibold tabular-nums text-ink-soft"
                   aria-hidden="true"
                 >
                   {index + 1}
                 </span>
-                <span className="min-w-0">
-                  <span className="block text-[12.5px] font-medium leading-5 text-ink">
+                <div className="min-w-0">
+                  <p className="text-[11.5px] font-medium text-ink">
                     {factor.title}
-                  </span>
-                  <span className="mt-0.5 block text-[11.5px] leading-5 text-muted">
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-5 text-muted">
                     {factor.description}
-                  </span>
-                </span>
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
+      {/* FAQ */}
       <section
-        className="border-b border-line bg-surface py-10 md:py-14"
+        className={cn(sectionClass, 'bg-surface')}
         aria-labelledby="top-newspapers-faq-heading"
       >
-        <div className="shell grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+        <div className="shell grid gap-5 lg:grid-cols-[0.72fr_1.28fr] lg:gap-10">
           <div>
             <p className="eyebrow">
               <span className="eyebrow-dot" aria-hidden="true" />
@@ -608,13 +576,13 @@ export default function TopNewspapers() {
             </p>
             <h2
               id="top-newspapers-faq-heading"
-              className="mt-3 text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]"
+              className={cn(headingClass, 'mt-2')}
             >
               Questions about the top 10 list
             </h2>
-            <p className="mt-3 max-w-md text-[12.5px] leading-6 text-muted">
-              Short answers about how the selection was made and what it does
-              not claim. Corrections are welcome on the{' '}
+            <p className="mt-2 max-w-md text-xs leading-5 text-muted">
+              Answers about the selection and its limitations. Have a
+              correction? Visit our{' '}
               <Link to="/contact" className={internalLinkClass}>
                 contact page
               </Link>
@@ -624,17 +592,20 @@ export default function TopNewspapers() {
 
           <div className="border-t border-line">
             {topNewspaperFaqs.map((faq) => (
-              <details key={faq.question} className="group border-b border-line">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-4 text-left text-[13px] font-medium leading-6 text-ink transition-colors hover:text-accent sm:text-[14px] [&::-webkit-details-marker]:hidden">
+              <details
+                key={faq.question}
+                className="group border-b border-line"
+              >
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-3 text-xs font-medium leading-5 text-ink hover:text-accent [&::-webkit-details-marker]:hidden">
                   <span>{faq.question}</span>
                   <span
-                    className="mt-0.5 shrink-0 text-[16px] leading-5 text-muted transition-transform duration-200 group-open:rotate-45"
+                    className="shrink-0 text-base leading-5 text-muted transition-transform group-open:rotate-45"
                     aria-hidden="true"
                   >
                     +
                   </span>
                 </summary>
-                <p className="max-w-2xl pb-5 pr-8 text-[12.5px] leading-6 text-ink-soft/90 sm:text-[13px] sm:leading-7">
+                <p className="max-w-2xl pb-3 pr-6 text-[11.5px] leading-5 text-ink-soft/90">
                   {faq.answer}
                 </p>
               </details>
@@ -643,32 +614,30 @@ export default function TopNewspapers() {
         </div>
       </section>
 
-      <section className="bg-paper py-10 md:py-14" aria-labelledby="explore-heading">
+      {/* Related directory links */}
+      <section className="bg-paper py-7 sm:py-9" aria-labelledby="explore-heading">
         <div className="shell">
-          <h2
-            id="explore-heading"
-            className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted"
-          >
+          <h2 id="explore-heading" className={labelClass}>
             Keep exploring the directory
           </h2>
 
-          <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+          <ul className="mt-2 grid gap-x-8 sm:grid-cols-2">
             {exploreLinks.map((link) => (
               <li key={link.to} className="border-b border-line">
                 <Link
                   to={link.to}
-                  className="group flex items-start justify-between gap-4 py-3.5 transition-colors hover:text-accent"
+                  className="group flex items-center justify-between gap-3 py-2.5"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[12.5px] font-medium leading-5 text-ink transition-colors group-hover:text-accent">
+                    <span className="block text-[11.5px] font-medium text-ink transition-colors group-hover:text-accent">
                       {link.label}
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-4 text-muted">
+                    <span className="mt-0.5 block text-[10.5px] leading-4 text-muted">
                       {link.description}
                     </span>
                   </span>
                   <ArrowRight
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                     strokeWidth={1.8}
                     aria-hidden="true"
                   />
@@ -677,14 +646,13 @@ export default function TopNewspapers() {
             ))}
           </ul>
 
-          <p className="mt-6 max-w-3xl text-[11px] leading-5 text-muted">
+          <p className="mt-4 max-w-3xl text-[10.5px] leading-5 text-muted">
             Facts on this page were checked on{' '}
-            {formatVerifiedDate(TOP_NEWSPAPERS_LAST_VERIFIED)} against each
-            publisher’s website and public encyclopaedia entries. Newspaper
-            names, logos and trademarks belong to their respective publishers.
-            This guide is independent and is not affiliated with any newspaper.
-            If a founding date, publisher or link has changed, please report it
-            through the contact page.
+            {formatVerifiedDate(TOP_NEWSPAPERS_LAST_VERIFIED)} against
+            publisher websites and public reference entries. Newspaper names,
+            logos and trademarks belong to their respective publishers. This
+            independent guide is not affiliated with any newspaper. Report
+            outdated information through the contact page.
           </p>
         </div>
       </section>
@@ -697,58 +665,111 @@ export function TopEnglishNewspapers() {
     <>
       <PageHeader
         title="Top 10 English Newspapers in Bangladesh (2026)"
-        description="A quick guide to 10 major English newspapers in Bangladesh. Each card shows the name, official website and verified details like e-paper access or founding year where available."
+        description="Explore ten notable English newspapers in Bangladesh, with official websites, founding years and e-paper availability where verified."
         breadcrumbLabel="Top 10 English newspapers"
         count={topEnglishNewspaperEntries.length}
         countLabel="English newspapers"
         meta={`Last verified: ${formatVerifiedDate(TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED)} · Curated list, not a ranking`}
       />
 
-      <section className="border-b border-line bg-surface py-4 md:py-6" aria-labelledby="top-english-list-heading">
+      <section
+        className="border-b border-line bg-surface py-5 sm:py-7"
+        aria-labelledby="top-english-list-heading"
+      >
         <div className="shell">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="top-english-list-heading" className="text-[20px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px] border-l-3 border-accent/60 pl-2 sm:pl-5">
-                Top 10 English newspaper names in Bangladesh
-              </h2>
-              <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-muted hidden sm:block">
-                Names and official links for readers looking for an English newspaper list, including daily and business-focused titles.
-              </p>
-            </div>
-            <span className="rounded-full border border-line-strong bg-paper px-3 py-1 text-[11px] font-medium text-ink-soft">
-              {topEnglishNewspaperEntries.length} titles
-            </span>
-          </div>
+          <SectionHeading
+            id="top-english-list-heading"
+            title="Top 10 English newspaper names in Bangladesh"
+            description="A quick directory of English-language newspapers and their official links."
+            action={
+              <span className="shrink-0 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] font-medium text-ink-soft">
+                {topEnglishNewspaperEntries.length} titles
+              </span>
+            }
+          />
 
-          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
             {topEnglishNewspaperEntries.map((entry, index) => {
               const { publication } = entry
+
               return (
-                <article key={entry.id} className="group relative flex h-full min-h-[230px] flex-col overflow-hidden rounded-[10px] border border-line bg-[linear-gradient(135deg,#fbfaf7_0%,#ffffff_48%,#f1efe9_100%)] p-2.5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift sm:min-h-[270px] sm:p-3.5" aria-labelledby={`top-english-${entry.id}`}>
-                  <a href={publication.website} target="_blank" rel="noopener noreferrer" title={`${publication.name} — Official website`} aria-label={`${publication.name} official website (opens in a new tab)`} className="absolute inset-0 z-0 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink" />
-                  <PublicationLogo publication={publication} className="pointer-events-none relative z-[1] h-[64px] w-full rounded-[7px] sm:h-[82px]" imageClassName="p-2 sm:p-2.5" />
-                  <div className="relative z-[1] pointer-events-none mt-2.5 min-w-0 sm:mt-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 id={`top-english-${entry.id}`} className="min-w-0 text-[12px] font-semibold leading-[1.3] tracking-[-0.015em] text-ink sm:text-[14px] sm:leading-[1.35]">
-                        <span className="mr-1.5 text-muted">#{index + 1}</span>{publication.name}
-                      </h3>
-                      <span className="shrink-0 rounded-[4px] border border-line bg-white/70 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-muted sm:text-[9px]">English</span>
-                    </div>
-                  </div>
-                  <p className="pointer-events-none relative z-[1] mt-2 line-clamp-2 text-[11px] leading-[1.65] text-ink-soft sm:text-[12px]">{entry.note}</p>
-                  <div className="relative z-[1] mt-auto pt-3 pointer-events-none">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line/80 pt-2.5">
-                      <span className="flex items-center gap-1.5 text-[9px] font-medium text-muted sm:text-[10px]"><span className="font-semibold uppercase tracking-[0.08em]">Language</span><span className="text-ink-soft">{publication.language}</span></span>
-                      {entry.founded && <span className="flex items-center gap-1.5 text-[9px] font-medium text-muted sm:text-[10px]"><span className="font-semibold uppercase tracking-[0.08em]">Founded</span><span className="tabular-nums text-ink-soft">{entry.founded}</span></span>}
-                      <span className="flex items-center gap-1.5 text-[9px] font-medium text-muted sm:text-[10px]"><span className="font-semibold uppercase tracking-[0.08em]">E-paper</span><span className="text-ink-soft">{entry.epaperUrl ? 'Available' : 'Check site'}</span></span>
-                    </div>
-                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line/80 pt-2.5">
-                      <span className={cn(externalLinkClass, 'inline-flex items-center gap-1.5 text-[10px] font-semibold sm:text-[11px]')}>
-                        Official website
-                        <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.8} aria-hidden="true" />
+                <article
+                  key={entry.id}
+                  className="group relative flex min-h-[190px] flex-col overflow-hidden rounded-lg border border-line bg-paper p-3 transition-colors hover:border-line-strong"
+                  aria-labelledby={`top-english-${entry.id}`}
+                >
+                  <a
+                    href={publication.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`${publication.name} — Official website`}
+                    aria-label={`${publication.name} official website (opens in a new tab)`}
+                    className="absolute inset-0 z-0 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
+                  />
+
+                  <PublicationLogo
+                    publication={publication}
+                    className="pointer-events-none relative z-[1] h-[54px] w-full rounded-md"
+                    imageClassName="p-2"
+                  />
+
+                  <div className="pointer-events-none relative z-[1] mt-2.5 flex items-start justify-between gap-2">
+                    <h3
+                      id={`top-english-${entry.id}`}
+                      className="min-w-0 text-xs font-semibold leading-5 text-ink"
+                    >
+                      <span className="mr-1 text-muted">
+                        #{index + 1}
                       </span>
+                      {publication.name}
+                    </h3>
+                    <span className="shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.08em] text-muted">
+                      English
+                    </span>
+                  </div>
+
+                  <p className="pointer-events-none relative z-[1] mt-1.5 line-clamp-2 text-[10.5px] leading-[1.6] text-ink-soft">
+                    {entry.note}
+                  </p>
+
+                  <div className="pointer-events-none relative z-[1] mt-auto pt-2.5">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-2">
+                      <span className="text-[9.5px] text-muted">
+                        Founded:{' '}
+                        <strong className="font-medium text-ink-soft">
+                          {entry.founded || 'Not listed'}
+                        </strong>
+                      </span>
+                      <span className="text-[9.5px] text-muted">
+                        E-paper:{' '}
+                        <strong className="font-medium text-ink-soft">
+                          {entry.epaperUrl ? 'Available' : 'Check site'}
+                        </strong>
+                      </span>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          externalLinkClass,
+                          'text-[10px] font-semibold',
+                        )}
+                      >
+                        Official website
+                        <ArrowUpRight
+                          className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
+
                       {entry.epaperUrl && (
-                        <a href={entry.epaperUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="pointer-events-auto relative z-[2] shrink-0 text-[10px] font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:text-[11px]">
+                        <a
+                          href={entry.epaperUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                          className="pointer-events-auto relative z-[2] text-[10px] font-medium text-muted underline underline-offset-4 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                        >
                           E-paper
                         </a>
                       )}
@@ -761,37 +782,91 @@ export function TopEnglishNewspapers() {
         </div>
       </section>
 
-      <section className="border-b border-line bg-paper py-10 md:py-14" aria-labelledby="top-english-faq-heading">
-        <div className="shell grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12">
+      {/* English newspaper FAQ */}
+      <section
+        className={cn(sectionClass, 'bg-paper')}
+        aria-labelledby="top-english-faq-heading"
+      >
+        <div className="shell grid gap-5 lg:grid-cols-[0.7fr_1.3fr] lg:gap-10">
           <div>
-            <h2 id="top-english-faq-heading" className="text-[24px] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[28px]">English newspaper questions</h2>
-            <p className="mt-2 text-[12.5px] leading-6 text-muted">Short answers for readers searching for an English newspaper name, daily English newspaper list, or the best English newspaper in Bangladesh.</p>
+            <h2 id="top-english-faq-heading" className={headingClass}>
+              English newspaper questions
+            </h2>
+            <p className="mt-2 text-xs leading-5 text-muted">
+              Answers for readers looking for English newspaper names,
+              daily publications and newspaper lists in Bangladesh.
+            </p>
           </div>
+
           <div className="divide-y divide-line border-y border-line">
             {topEnglishNewspaperFaqs.map((faq) => (
-              <details key={faq.question} className="group py-3.5">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[13px] font-medium text-ink transition-colors group-hover:text-accent">
+              <details key={faq.question} className="group">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-3 text-xs font-medium leading-5 text-ink hover:text-accent [&::-webkit-details-marker]:hidden">
                   {faq.question}
-                  <span aria-hidden="true" className="mt-0.5 text-[16px] leading-none text-muted transition-transform group-open:rotate-45">+</span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-base leading-5 text-muted transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
                 </summary>
-                <p className="mt-2 max-w-2xl pr-6 text-[12.5px] leading-6 text-ink-soft/90">{faq.answer}</p>
+                <p className="max-w-2xl pb-3 pr-6 text-[11.5px] leading-5 text-ink-soft/90">
+                  {faq.answer}
+                </p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-10 md:py-14" aria-labelledby="top-english-explore-heading">
+      {/* Related English newspaper pages */}
+      <section className="bg-surface py-7 sm:py-9" aria-labelledby="top-english-explore-heading">
         <div className="shell">
-          <h2 id="top-english-explore-heading" className="text-[22px] font-semibold leading-[1.18] tracking-[-0.035em] text-ink sm:text-[26px]">More English newspaper lists</h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[{to:'/english-newspapers',label:'All English newspapers in Bangladesh',description:'The complete English-language directory list.'},{to:'/daily-newspapers',label:'Bangladesh daily newspaper list',description:'Daily Bangla and English titles in one place.'},{to:'/top-newspapers-in-bangladesh',label:'Top 10 newspapers in Bangladesh',description:'The broader top-10 guide across languages.'},{to:'/e-paper',label:'Bangladeshi e-papers',description:'Digital newspaper editions with official links.'}].map((link) => (
-              <Link key={link.to} to={link.to} className="group rounded-[10px] border border-line bg-surface p-4 transition-colors hover:border-line-strong">
+          <h2 id="top-english-explore-heading" className={headingClass}>
+            More English newspaper lists
+          </h2>
+
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                to: '/english-newspapers',
+                label: 'All English newspapers in Bangladesh',
+                description: 'The complete English-language directory.',
+              },
+              {
+                to: '/daily-newspapers',
+                label: 'Bangladesh daily newspaper list',
+                description: 'Daily Bangla and English publications.',
+              },
+              {
+                to: '/top-newspapers-in-bangladesh',
+                label: 'Top 10 newspapers in Bangladesh',
+                description: 'The broader newspaper selection.',
+              },
+              {
+                to: '/e-paper',
+                label: 'Bangladeshi e-papers',
+                description: 'Digital editions and official links.',
+              },
+            ].map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="group rounded-lg border border-line bg-paper p-3 transition-colors hover:border-line-strong"
+              >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-ink transition-colors group-hover:text-accent">{link.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" strokeWidth={1.8} aria-hidden="true" />
+                  <span className="text-xs font-semibold leading-5 text-ink transition-colors group-hover:text-accent">
+                    {link.label}
+                  </span>
+                  <ArrowRight
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
                 </span>
-                <span className="mt-1.5 block text-[11.5px] leading-5 text-muted">{link.description}</span>
+                <span className="mt-1 block text-[10.5px] leading-4 text-muted">
+                  {link.description}
+                </span>
               </Link>
             ))}
           </div>
