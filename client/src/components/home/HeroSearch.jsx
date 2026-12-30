@@ -61,14 +61,14 @@ export default function HeroSearch() {
   }
 
   return (
-    <div ref={searchRef} className="relative z-30 mt-5 w-full max-w-xl">
+    <div ref={searchRef} className="relative z-30 mt-3.5 w-full max-w-xl">
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="flex w-full min-w-0 items-center gap-1 rounded-[9px] border border-line bg-surface p-1.5 pl-3 shadow-card transition-all duration-200 focus-within:border-line-strong focus-within:ring-4 focus-within:ring-accent/5 sm:gap-1.5 sm:rounded-[10px] sm:p-2 sm:pl-5"
+        className="flex w-full min-w-0 items-center gap-1 rounded-[9px] border border-line bg-surface p-1.5 pl-3 shadow-card transition-all duration-200 focus-within:border-line-strong focus-within:ring-4 focus-within:ring-accent/5 sm:gap-1.5 sm:rounded-[10px] sm:p-1.5 sm:pl-4"
       >
         <Search
-          className="h-4 w-4 shrink-0 text-muted sm:h-5 sm:w-5"
+          className="h-4 w-4 shrink-0 text-muted sm:h-[18px] sm:w-[18px]"
           strokeWidth={1.8}
           aria-hidden="true"
         />
@@ -88,7 +88,7 @@ export default function HeroSearch() {
           placeholder="Search newspapers, publications..."
           autoComplete="off"
           spellCheck="false"
-          className="h-9 min-w-0 flex-1 appearance-none bg-transparent px-1 text-[12px] leading-5 text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden sm:h-11 sm:text-[14px]"
+          className="h-9 min-w-0 flex-1 appearance-none bg-transparent px-1 text-[12px] leading-5 text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden sm:h-10 sm:text-[14px]"
         />
         {term && (
           <button
@@ -100,14 +100,14 @@ export default function HeroSearch() {
               inputRef.current?.focus()
             }}
             aria-label="Clear search"
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-tint hover:text-ink sm:h-8 sm:w-8"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-tint hover:text-ink"
           >
             <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.8} aria-hidden="true" />
           </button>
         )}
         <button
           type="submit"
-          className="shrink-0 rounded-[6px] bg-ink px-3 py-2 text-[11px] font-medium text-white transition-colors duration-200 hover:bg-accent sm:rounded-[7px] sm:px-5 sm:py-3 sm:text-[13px]"
+          className="shrink-0 rounded-[6px] bg-ink px-3 py-1.5 text-[11px] font-medium text-white transition-colors duration-200 hover:bg-accent sm:rounded-[7px] sm:px-4 sm:py-2 sm:text-[12.5px]"
         >
           Search
         </button>
@@ -185,7 +185,7 @@ export default function HeroSearch() {
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2 text-[10px] text-muted sm:text-[11px]">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[9.5px] text-muted sm:text-[10px]">
         <span className="font-medium">Try</span>
         {quickSearches.map((name) => (
           <button
@@ -193,7 +193,7 @@ export default function HeroSearch() {
             type="button"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => handleQuickSearch(name)}
-            className="rounded-full border border-line bg-paper/80 px-2.5 py-1 text-[10px] font-medium text-ink-soft transition-all hover:border-accent/50 hover:bg-accent/5 hover:text-accent sm:text-[11px]"
+            className="rounded-full border border-line bg-paper/80 px-2 py-0.5 text-[9.5px] font-medium text-ink-soft transition-all hover:border-accent/50 hover:bg-accent/5 hover:text-accent sm:text-[10px]"
           >
             {name}
           </button>

@@ -134,7 +134,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.6875rem;
+    font-size: 0.6075rem;
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0.03em;
@@ -175,6 +175,23 @@
 
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Fades the right edge into whatever background sits behind the scroller
+     (bg-paper, bg-surface, gradients) instead of assuming a fixed hex. */
+  .scroll-fade-right {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 0%,
+      #000 calc(100% - 44px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 0%,
+      #000 calc(100% - 44px),
+      transparent 100%
+    );
   }
 }
 

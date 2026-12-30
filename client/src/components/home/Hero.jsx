@@ -33,16 +33,16 @@ export default function Hero() {
         />
 
         {/* Decorative typography */}
-        <div className="absolute -right-8 top-4 select-none text-[180px] font-black leading-none tracking-[-0.1em] text-ink/[0.035] sm:text-[260px] xl:right-[20%] xl:text-[340px]">
+        <div className="absolute -right-8 top-4 select-none text-[180px] font-black leading-none tracking-[-0.1em] text-ink/[0.016] sm:text-[260px] xl:right-[20%] xl:text-[340px]">
           NEWS
         </div>
       </div>
 
-      <div className="shell relative py-4">
-        <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:gap-14">
+      <div className="shell relative py-3.5">
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:gap-12">
           {/* Main hero content */}
           <div className="min-w-0 max-w-4xl flex-1">
-            <h1 className="mt-2 text-[28px] font-semibold leading-[1.06] tracking-[-0.045em] text-ink min-[480px]:text-[34px] sm:text-[42px] md:text-[50px] lg:text-[54px]">
+            <h1 className="text-[28px] font-semibold leading-[1.06] tracking-[-0.045em] text-ink min-[480px]:text-[34px] sm:text-[42px] md:text-[50px] lg:text-[54px]">
               All Bangla Newspapers
               <br className="hidden sm:block" />{' '}
               <span className="relative mt-1 inline-block text-[26px] min-[480px]:text-[32px] sm:text-[36px] md:text-[42px] lg:text-[46px] text-accent">
@@ -84,17 +84,15 @@ export default function Hero() {
               </span>
             </h1>
 
-            <p className="mt-3 max-w-xl text-[11px] text-ink-soft/90 sm:text-[14px]">
-              Find Bangladeshi newspapers in one place: discover Bangla and
-              English newspapers, national and regional publications, online
-              news portals, e-papers, TV channels, radio stations and magazines,
-              with direct links to official websites.
+            <p className="mt-3 max-w-xl text-[10px] leading-[1.6] text-ink-soft/90 sm:text-[14px] sm:leading-[1.55]">
+              Browse Bangla and English newspapers, e-papers, TV channels and
+              online news in Bangladesh with direct links to official websites.
             </p>
 
             <HeroSearch />
 
             {/* Directory statistics */}
-            <div className="relative mt-5 sm:mt-6">
+            <div className="relative mt-3.5">
               <div className="flex items-center gap-5 overflow-x-auto whitespace-nowrap pb-1 pr-8 scrollbar-none sm:flex-wrap sm:gap-x-6 sm:gap-y-3 sm:overflow-visible sm:whitespace-normal sm:pb-0 sm:pr-0">
                 <div className="flex shrink-0 items-baseline gap-1.5">
                   <span className="text-base font-bold tabular-nums tracking-tight text-accent sm:text-lg">
@@ -147,7 +145,7 @@ export default function Hero() {
                 className="pointer-events-none absolute right-0 top-0 h-24 w-24 bg-[radial-gradient(circle,rgba(180,20,20,0.18)_1px,transparent_1.5px)] [background-size:7px_7px]"
               />
 
-              <div className="relative border-b-2 border-accent/70 px-4 py-3.5 sm:px-5">
+              <div className="relative border-b-2 border-accent/70 px-4 py-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <p className="eyebrow">
                     <span className="eyebrow-dot" aria-hidden="true" />
@@ -167,11 +165,11 @@ export default function Hero() {
                       href={publication.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-3 border-b border-line px-4 py-3 transition-colors last:border-b-0 hover:bg-surface sm:px-5 sm:py-3.5"
+                      className="group flex items-center gap-3 border-b border-line px-4 py-2.5 transition-colors last:border-b-0 hover:bg-surface"
                     >
                       <PublicationLogo
                         publication={publication}
-                        className="h-8 w-8 shrink-0 sm:h-9 sm:w-9"
+                        className="h-8 w-8 shrink-0"
                         imageClassName="p-1"
                         eager
                       />
@@ -196,7 +194,7 @@ export default function Hero() {
                 ))}
               </ul>
 
-              <div className="border-t border-line px-4 py-3.5 sm:px-5">
+              <div className="border-t border-line px-4 py-2.5">
                 <a
                   href="#directory"
                   className="group inline-flex items-center gap-2 text-[11px] font-medium text-ink transition-colors hover:text-accent"

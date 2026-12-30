@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router'
 import { scrollToId } from '../utils/helpers'
 import CategoryNavigation from '../components/ui/CategoryNavigation'
 import Hero from '../components/home/Hero'
+import PopularNewspapers from '../components/home/PopularNewspapers'
 import DirectoryExplorer from '../components/home/DirectoryExplorer'
 import CategoryShowcase from '../components/home/CategoryShowcase'
 import DirectoryGuide from '../components/home/DirectoryGuide'
@@ -44,7 +45,7 @@ export default function Home() {
             </h2>
             <a
               href="#directory"
-              className="text-[11px] font-medium text-muted transition-colors hover:text-ink"
+              className="text-[10px] font-medium text-muted transition-colors hover:text-ink"
             >
               Complete directory
             </a>
@@ -52,6 +53,8 @@ export default function Home() {
           <CategoryNavigation variant="cards" activeId="all" />
         </div>
       </section>
+
+      <PopularNewspapers />
 
       <DirectoryExplorer query={query} onClear={clearQuery} />
 

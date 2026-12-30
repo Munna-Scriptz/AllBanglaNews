@@ -6,10 +6,18 @@ import {
   getDivisionBackgroundStyle,
   getDivisionImageCredit,
 } from '../../data/divisionImages'
+import {
+  browseCategories,
+  getNavigationCount,
+} from '../../data/navigation'
 import { topicDirectoryList } from '../../data/topicDirectories'
 import { cn } from '../../utils/helpers'
+import CategoryIcon from '../ui/CategoryIcon'
 
 const divisionLinks = getLocalPublicationsByDivision()
+const menuCategories = browseCategories.filter(
+  (category) => category.id !== 'all',
+)
 
 const topNewspaperLinks = [
   {
@@ -78,7 +86,7 @@ export default function DesktopMenu({ open, onClose }) {
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <h2 className="mt-1 text-[18px] font-semibold tracking-[-0.035em] text-ink">
-            Guides &amp; directories
+            Browse directories
           </h2>
           <button
             ref={closeButtonRef}
@@ -93,6 +101,45 @@ export default function DesktopMenu({ open, onClose }) {
 
         <nav className="flex-1 overflow-y-auto px-5 py-5" aria-label="More primary">
           <div>
+            <div className="flex items-center gap-2.5">
+              <span className="h-4 w-[3px] rounded-full bg-accent" />
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
+                Categories
+              </h3>
+            </div>
+            <ul className="mt-3 grid grid-cols-2 gap-2">
+              {menuCategories.map((category) => (
+                <li key={category.id} className="min-w-0">
+                  <NavLink
+                    to={category.path}
+                    onClick={onClose}
+                    title={category.label}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center justify-between gap-2 rounded-[8px] border px-2.5 py-2 text-[12px] font-medium transition-colors',
+                        isActive
+                          ? 'border-accent/40 bg-tint text-accent'
+                          : 'border-line bg-surface text-ink hover:border-line-strong hover:text-accent',
+                      )
+                    }
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <CategoryIcon
+                        name={category.icon}
+                        className="h-3.5 w-3.5 shrink-0 text-muted"
+                      />
+                      <span className="truncate">{category.shortLabel}</span>
+                    </span>
+                    <span className="shrink-0 text-[10px] tabular-nums text-muted">
+                      {getNavigationCount(category.id)}
+                    </span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-7">
             <div className="flex items-center gap-2.5 ">
               <span className="h-4 w-[3px] rounded-full bg-accent" />
               <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
@@ -167,11 +214,18 @@ export default function DesktopMenu({ open, onClose }) {
           </div>
 
           <div className="mt-7">
-            <div className="flex items-center gap-2.5 ">
+            <div className="flex items-center gap-2.5">
               <span className="h-4 w-[3px] rounded-full bg-accent" />
               <h3 className="text-[10px] font-bold uppercase tracking-[0.17em] text-muted">
                 Divisions
               </h3>
+              <NavLink
+                to="/local-newspapers"
+                onClick={onClose}
+                className="ml-auto text-[11px] font-medium text-muted transition-colors hover:text-accent"
+              >
+                All local newspapers
+              </NavLink>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-1.5">
               {divisionLinks.map((division) => {

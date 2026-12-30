@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import {
@@ -19,11 +20,42 @@ export default function CategoryNavigation({
     ? browseCategories
     : browseCategories.filter((category) => category.id !== 'all')
 
+  const scrollRef = useRef(null)
+  // Initial value matches SSR markup; useEffect turns the fade off when the
+  // row fits without scrolling or has been scrolled all the way to the end.
+  const [hasMoreRight, setHasMoreRight] = useState(true)
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return undefined
+
+    const updateFade = () => {
+      const maxScrollLeft = el.scrollWidth - el.clientWidth
+      setHasMoreRight(maxScrollLeft > 4 && el.scrollLeft < maxScrollLeft - 4)
+    }
+
+    updateFade()
+    el.addEventListener('scroll', updateFade, { passive: true })
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(updateFade)
+        : null
+    resizeObserver?.observe(el)
+
+    return () => {
+      el.removeEventListener('scroll', updateFade)
+      resizeObserver?.disconnect()
+    }
+  }, [items.length])
+
   if (variant === 'cards') {
     return (
       <div
+        ref={scrollRef}
         className={cn(
           'hide-scrollbar -mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 sm:gap-3',
+          hasMoreRight && 'scroll-fade-right',
           className,
         )}
         aria-label="Browse categories"
@@ -41,7 +73,7 @@ export default function CategoryNavigation({
                 category.linkOnly ? undefined : () => onSelect?.(category.id)
               }
               className={cn(
-                'group relative flex min-h-[64px] w-fit shrink-0 snap-start flex-row items-center gap-2.5 rounded-[10px] border p-2.5 transition-all duration-200 sm:min-h-[88px] sm:flex-col sm:items-stretch sm:justify-between sm:gap-2 sm:p-3.5',
+                'group relative flex min-h-[60px] w-fit shrink-0 snap-start flex-row items-center gap-2.5 rounded-[10px] border p-2.5 transition-all duration-200 sm:min-h-[80px] sm:flex-col sm:items-stretch sm:justify-between sm:gap-2 sm:p-3',
                 isActive
                   ? 'border-ink bg-ink text-white shadow-card'
                   : 'border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card',
@@ -49,10 +81,10 @@ export default function CategoryNavigation({
               aria-current={isActive ? 'page' : undefined}
             >
               {/* Mobile layout: icon + label + count attached */}
-              <span className="flex min-w-0 flex-row items-center gap-2.5 sm:hidden">
+              <span className="flex min-w-0 flex-row items-center gap-2 sm:hidden">
                 <span
                   className={cn(
-                    'grid h-8 w-8 shrink-0 place-items-center rounded-[6px]',
+                    'grid h-7 w-7 shrink-0 place-items-center rounded-[6px]',
                     isActive ? 'bg-white/10 text-white' : 'bg-tint text-ink-soft group-hover:text-accent',
                   )}
                 >
@@ -84,14 +116,14 @@ export default function CategoryNavigation({
               </span>
 
               {/* Desktop layout */}
-              <div className="hidden min-w-0 items-center gap-2.5 sm:flex">
+              <div className="hidden min-w-0 items-center gap-2 sm:flex">
                 <span
                   className={cn(
-                    'grid h-9 w-9 shrink-0 place-items-center rounded-[6px]',
+                    'grid h-7 w-7 shrink-0 place-items-center rounded-[6px]',
                     isActive ? 'bg-white/10 text-white' : 'bg-tint text-ink-soft group-hover:text-accent',
                   )}
                 >
-                  <CategoryIcon name={category.icon} className="h-[17px] w-[17px]" />
+                  <CategoryIcon name={category.icon} className="h-4 w-4" />
                 </span>
 
                 <span className="min-w-0 flex-1 whitespace-normal break-words text-[12px] font-semibold leading-[1.35]">
@@ -128,8 +160,10 @@ export default function CategoryNavigation({
   return (
 
     <div
+      ref={scrollRef}
       className={cn(
         'hide-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-2',
+        hasMoreRight && 'scroll-fade-right',
         className,
       )}
       aria-label={onSelect ? 'Filter by category' : 'Browse categories'}

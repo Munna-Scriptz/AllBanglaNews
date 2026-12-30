@@ -28,6 +28,7 @@ import {
 } from '../data/banglaNewspapersWorldwide.js'
 import { topicDirectoryList } from '../data/topicDirectories.js'
 import {
+  DAILY_NEWSPAPERS_LAST_VERIFIED,
   TOP_ENGLISH_NEWSPAPERS_LAST_VERIFIED,
   TOP_NEWSPAPERS_LAST_VERIFIED,
   WORLDWIDE_LAST_VERIFIED,
@@ -261,6 +262,7 @@ export const staticPageRoutes = [
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Daily newspapers in Bangladesh — Bangla and English dailies',
     faqs: dailyNewspaperFaqs,
+    dateModified: DAILY_NEWSPAPERS_LAST_VERIFIED,
     itemListName: 'Bangladesh daily newspaper list',
     itemListOrder: 'https://schema.org/ItemListUnordered',
     itemList: dailyNewspapers.map((entry) => ({
@@ -280,6 +282,7 @@ export const staticPageRoutes = [
     robots: INDEX_ROBOTS,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Bangla newspapers around the world directory',
+    dateModified: WORLDWIDE_LAST_VERIFIED,
     itemListName: 'Bangla newspapers around the world',
     itemListOrder: 'https://schema.org/ItemListUnordered',
     itemList: worldwidePublications.map((entry) => ({
